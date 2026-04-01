@@ -1,39 +1,66 @@
-# sync_space
+# SyncSpace (同频) - 快速部署指南
 
-#### 介绍
-{**以下是 Gitee 平台说明，您可以替换此简介**
-Gitee 是 OSCHINA 推出的基于 Git 的代码托管平台（同时支持 SVN）。专为开发者提供稳定、高效、安全的云端软件开发协作平台
-无论是个人、团队、或是企业，都能够用 Gitee 实现代码托管、项目管理、协作开发。企业项目请看 [https://gitee.com/enterprises](https://gitee.com/enterprises)}
+## 系统要求
+- Docker 24.x
+- Docker Compose 2.x
+- 最低配置: 4核CPU, 8GB RAM
 
-#### 软件架构
-软件架构说明
+## 快速启动
 
+### 方式一: 使用 Docker Compose (推荐)
 
-#### 安装教程
+```bash
+# 进入 docker 目录
+cd docker
 
-1.  xxxx
-2.  xxxx
-3.  xxxx
+# 启动所有服务
+docker-compose up -d
 
-#### 使用说明
+# 查看服务状态
+docker-compose ps
 
-1.  xxxx
-2.  xxxx
-3.  xxxx
+# 查看日志
+docker-compose logs -f
+```
 
-#### 参与贡献
+### 方式二: 本地开发模式
 
-1.  Fork 本仓库
-2.  新建 Feat_xxx 分支
-3.  提交代码
-4.  新建 Pull Request
+**后端:**
+```bash
+cd backend
+# 确保 MySQL 和 Redis 已启动
+mvn spring-boot:run
+```
 
+**前端:**
+```bash
+cd frontend
+npm install
+npm run dev
+```
 
-#### 特技
+## 访问地址
 
-1.  使用 Readme\_XXX.md 来支持不同的语言，例如 Readme\_en.md, Readme\_zh.md
-2.  Gitee 官方博客 [blog.gitee.com](https://blog.gitee.com)
-3.  你可以 [https://gitee.com/explore](https://gitee.com/explore) 这个地址来了解 Gitee 上的优秀开源项目
-4.  [GVP](https://gitee.com/gvp) 全称是 Gitee 最有价值开源项目，是综合评定出的优秀开源项目
-5.  Gitee 官方提供的使用手册 [https://gitee.com/help](https://gitee.com/help)
-6.  Gitee 封面人物是一档用来展示 Gitee 会员风采的栏目 [https://gitee.com/gitee-stars/](https://gitee.com/gitee-stars/)
+- 前端页面: http://localhost:3000
+- 后端API: http://localhost:8080
+- 数据库: localhost:3306 (root/root123456)
+- Redis: localhost:6379
+
+## 演示账号
+
+- 用户名: demo
+- 密码: 123456
+
+## 主要功能
+
+1. **首页/发现** - 浏览推荐笔记
+2. **笔记详情** - 查看、点赞、评论笔记
+3. **发布中心** - 发布图文/视频笔记
+4. **同步影院** - 创建/加入同步观影房间
+5. **个人中心** - 管理个人资料、笔记、收藏
+
+## 注意事项
+
+1. 首次启动会自动创建数据库表
+2. 建议在生产环境修改默认密码
+3. 视频播放需要有效的媒体URL
