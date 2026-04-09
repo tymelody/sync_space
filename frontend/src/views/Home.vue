@@ -1,5 +1,7 @@
 <template>
+  <!-- 主容器 - 首页整体布局 -->
   <div class="home" ref="homeRef">
+    <!-- 背景装饰层 - 渐变球体和浮动粒子效果 -->
     <div class="ambient-bg">
       <div class="gradient-orb orb-1"></div>
       <div class="gradient-orb orb-2"></div>
@@ -9,8 +11,10 @@
       </div>
     </div>
 
+    <!-- 顶部导航栏 - 玻璃态效果，滚动时变化 -->
     <header class="glass-header" :class="{ scrolled: isScrolled }">
       <div class="header-inner">
+        <!-- 品牌Logo区域 -->
         <div class="logo-section">
           <div class="logo-icon">
             <svg viewBox="0 0 40 40" fill="none">
@@ -30,6 +34,7 @@
           </div>
         </div>
 
+        <!-- 搜索框 - 点击打开搜索模态框 -->
         <div class="search-wrapper" @click="openSearch">
           <div class="search-box">
             <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -43,7 +48,9 @@
           </div>
         </div>
 
+        <!-- 导航操作区 -->
         <nav class="nav-actions">
+          <!-- 同步影院入口 -->
           <button class="nav-btn" @click="$router.push('/rooms')" title="同步影院">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <rect x="2" y="3" width="20" height="14" rx="2" ry="2"/>
@@ -52,6 +59,7 @@
             </svg>
           </button>
 
+          <!-- 通知按钮 - 仅登录用户显示 -->
           <div class="notification-wrapper" v-if="authStore.isLoggedIn">
             <button class="nav-btn" @click="showNotifications = true" title="通知">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -62,6 +70,7 @@
             </button>
           </div>
 
+          <!-- 用户菜单 - 登录状态显示 -->
           <div class="user-menu" v-if="authStore.isLoggedIn" @click="showUserMenu = !showUserMenu">
             <div class="avatar-wrapper">
               <img :src="authStore.avatar" :alt="authStore.username" class="user-avatar" />
@@ -100,6 +109,7 @@
             </div>
           </div>
 
+          <!-- 登录注册按钮 - 未登录状态显示 -->
           <div class="auth-btns" v-else>
             <button class="btn-login" @click="$router.push('/login')">登录</button>
             <button class="btn-register" @click="$router.push('/register')">注册</button>
@@ -108,6 +118,7 @@
       </div>
     </header>
 
+    <!-- 分类导航条 - 粘性定位，支持横向滚动 -->
     <div class="category-strip">
       <div class="category-scroll">
         <button
@@ -123,9 +134,12 @@
       </div>
     </div>
 
+    <!-- 主内容区域 -->
     <main class="main-content">
       <div class="content-layout">
+        <!-- 笔记流区域 -->
         <section class="feed-section">
+          <!-- 内容切换标签 -->
           <div class="feed-tabs">
             <button
               v-for="tab in feedTabs"
@@ -138,6 +152,7 @@
             </button>
           </div>
 
+          <!-- 笔记网格 - 瀑布流布局 -->
           <div class="masonry-grid" v-loading="loading">
             <article
               v-for="(note, index) in notes"
@@ -146,6 +161,7 @@
               :style="{ animationDelay: `${index * 0.05}s` }"
               @click="goToNote(note)"
             >
+              <!-- 媒体内容区域 -->
               <div class="card-media" v-if="note.mediaUrls && JSON.parse(note.mediaUrls).length > 0">
                 <el-image
                   :src="JSON.parse(note.mediaUrls)[0]"
@@ -154,14 +170,17 @@
                   :lazy="true"
                 />
                 <div class="media-overlay">
+                  <!-- 媒体数量标记 -->
                   <span class="media-count" v-if="JSON.parse(note.mediaUrls).length > 1">
                     <svg viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
                     {{ JSON.parse(note.mediaUrls).length }}
                   </span>
+                  <!-- 视频类型标记 -->
                   <span class="media-type video" v-if="note.type === 2">
                     <svg viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg>
                   </span>
                 </div>
+                <!-- 点赞功能 -->
                 <div class="card-likes">
                   <button class="like-btn" :class="{ liked: note.isLiked }" @click.stop="handleLike(note)">
                     <svg viewBox="0 0 24 24" :fill="note.isLiked ? 'currentColor' : 'none'" stroke="currentColor" stroke-width="2">
@@ -172,6 +191,7 @@
                 </div>
               </div>
 
+              <!-- 卡片内容区域 -->
               <div class="card-body">
                 <h3 class="card-title">{{ note.title }}</h3>
                 <div class="card-author">
@@ -180,12 +200,14 @@
                 </div>
               </div>
 
+              <!-- 标签区域 -->
               <div class="card-tags" v-if="note.tags">
                 <span class="tag" v-for="tag in JSON.parse(note.tags).slice(0, 2)" :key="tag">#{{ tag }}</span>
               </div>
             </article>
           </div>
 
+          <!-- 加载更多按钮 -->
           <div class="load-more-section" v-if="hasMore">
             <button class="load-more-btn" @click="loadMore" :loading="loading">
               <span v-if="!loading">加载更多</span>
@@ -195,6 +217,7 @@
             </button>
           </div>
 
+          <!-- 内容结束提示 -->
           <div class="end-section" v-else-if="notes.length > 0">
             <div class="end-line"></div>
             <span class="end-text">没有更多了</span>
@@ -202,7 +225,9 @@
           </div>
         </section>
 
+        <!-- 侧边栏 - 包含热门话题、直播房间等 -->
         <aside class="sidebar">
+          <!-- 热门话题卡片 -->
           <div class="sidebar-card trending-topics">
             <div class="card-header">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>
@@ -231,6 +256,7 @@
             </div>
           </div>
 
+          <!-- 直播房间卡片 -->
           <div class="sidebar-card live-rooms">
             <div class="card-header">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8" fill="currentColor"/></svg>
@@ -261,6 +287,7 @@
             </div>
           </div>
 
+          <!-- 快速注册入口 - 未登录用户显示 -->
           <div class="sidebar-card quick-actions" v-if="!authStore.isLoggedIn">
             <h3>开启同频之旅</h3>
             <p>加入我们，发现更多精彩内容</p>
@@ -270,6 +297,7 @@
             </button>
           </div>
 
+          <!-- 官方账号卡片 -->
           <div class="sidebar-card official">
             <div class="official-header">
               <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=official" class="official-avatar" />
@@ -285,7 +313,9 @@
       </div>
     </main>
 
+    <!-- 模态框和抽屉组件 - 使用Teleport挂载到body -->
     <Teleport to="body">
+      <!-- 搜索模态框 - 包含搜索输入、结果展示、搜索建议 -->
       <Transition name="search-modal">
         <div class="search-modal" v-if="showSearch" @click.self="showSearch = false">
           <div class="search-container">
@@ -305,7 +335,9 @@
               </button>
             </div>
 
+            <!-- 搜索结果展示 -->
             <div class="search-results" v-if="searchResults.notes?.length || searchResults.users?.length">
+              <!-- 笔记搜索结果 -->
               <div class="result-section" v-if="searchResults.notes?.length">
                 <h4>笔记</h4>
                 <div
@@ -321,6 +353,7 @@
                   </div>
                 </div>
               </div>
+              <!-- 用户搜索结果 -->
               <div class="result-section" v-if="searchResults.users?.length">
                 <h4>用户</h4>
                 <div
@@ -338,6 +371,7 @@
               </div>
             </div>
 
+            <!-- 搜索空结果提示 -->
             <div class="search-empty" v-else-if="searchKeyword && !searching">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
                 <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
@@ -345,6 +379,7 @@
               <p>未找到相关结果</p>
             </div>
 
+            <!-- 搜索建议和历史 -->
             <div class="search-suggestions" v-else>
               <div class="suggestion-section" v-if="hotSearch.length">
                 <h4>热门搜索</h4>
@@ -366,6 +401,7 @@
         </div>
       </Transition>
 
+      <!-- 通知抽屉 -->
       <Teleport to="body">
         <Transition name="notification-drawer">
           <div class="notification-panel" v-if="showNotifications">
@@ -399,46 +435,53 @@
         </Transition>
       </Teleport>
 
+      <!-- 背景遮罩层 -->
       <div class="panel-backdrop" v-if="showNotifications" @click="showNotifications = false"></div>
     </Teleport>
   </div>
 </template>
 
 <script setup>
+// 导入Vue核心API和依赖
 import { ref, onMounted, onUnmounted, nextTick } from 'vue'
 import { useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
 import { noteApi, roomApi, searchApi, notificationApi } from '@/api'
 import { ElMessage } from 'element-plus'
 
+// 初始化路由和状态管理
 const router = useRouter()
 const authStore = useAuthStore()
 
-const notes = ref([])
-const page = ref(1)
-const size = 20
-const hasMore = ref(true)
-const loading = ref(false)
-const isScrolled = ref(false)
-const activeCategory = ref('all')
-const activeFeed = ref('recommend')
-const showSearch = ref(false)
-const showNotifications = ref(false)
-const showUserMenu = ref(false)
-const searchKeyword = ref('')
-const searching = ref(false)
-const searchResults = ref({ notes: [], users: [] })
-const searchHistory = ref(JSON.parse(localStorage.getItem('searchHistory') || '[]'))
-const hotSearch = ref(['电影推荐', '学习打卡', '摄影技巧', '音乐分享', '美食探店'])
-const notifications = ref([])
-const unreadCount = ref(0)
+// 响应式状态管理
+const notes = ref([])               // 笔记数据列表
+const page = ref(1)                 // 当前页码
+const size = 20                     // 每页数据量
+const hasMore = ref(true)           // 是否有更多数据
+const loading = ref(false)          // 加载状态
+const isScrolled = ref(false)       // 页面滚动状态
+const activeCategory = ref('all')   // 当前选中分类
+const activeFeed = ref('recommend') // 当前选中标签
+const showSearch = ref(false)       // 搜索模态框显示状态
+const showNotifications = ref(false) // 通知抽屉显示状态
+const showUserMenu = ref(false)     // 用户菜单显示状态
+const searchKeyword = ref('')       // 搜索关键词
+const searching = ref(false)        // 搜索中状态
+const searchResults = ref({ notes: [], users: [] }) // 搜索结果
+const searchHistory = ref(JSON.parse(localStorage.getItem('searchHistory') || '[]')) // 搜索历史
+const hotSearch = ref(['电影推荐', '学习打卡', '摄影技巧', '音乐分享', '美食探店']) // 热门搜索
+const notifications = ref([])       // 通知列表
+const unreadCount = ref(0)          // 未读通知数量
 
-const searchInputRef = ref()
-const homeRef = ref()
+// DOM引用
+const searchInputRef = ref()        // 搜索输入框引用
+const homeRef = ref()              // 主容器引用
 
-let searchTimer = null
-let notifTimer = null
+// 定时器变量
+let searchTimer = null              // 搜索防抖定时器
+let notifTimer = null              // 通知刷新定时器
 
+// 分类数据配置
 const categories = [
   { key: 'all', label: '推荐', icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>' },
   { key: 'movie', label: '影视', icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="2.18" ry="2.18"/><line x1="7" y1="2" x2="7" y2="22"/><line x1="17" y1="2" x2="17" y2="22"/><line x1="2" y1="12" x2="22" y2="12"/><line x1="2" y1="7" x2="7" y2="7"/><line x1="2" y1="17" x2="7" y2="17"/><line x1="17" y1="17" x2="22" y2="17"/><line x1="17" y1="7" x2="22" y2="7"/></svg>', tag: '电影' },
@@ -450,12 +493,14 @@ const categories = [
   { key: 'travel', label: '旅行', icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>', tag: '旅行' },
 ]
 
+// 标签页配置
 const feedTabs = [
   { key: 'recommend', label: '推荐' },
   { key: 'latest', label: '最新' },
   { key: 'following', label: '关注' },
 ]
 
+// 热门话题数据
 const hotTopics = ref([
   { name: '电影推荐', count: '128.5万', trending: true },
   { name: '学习打卡', count: '98.3万', trending: true },
@@ -464,8 +509,10 @@ const hotTopics = ref([
   { name: '美食探店', count: '62.1万', trending: false },
 ])
 
+// 热门直播房间数据
 const popularRooms = ref([])
 
+// 获取粒子样式 - 随机位置和动画延迟
 function getParticleStyle(i) {
   return {
     left: `${Math.random() * 100}%`,
@@ -474,6 +521,7 @@ function getParticleStyle(i) {
   }
 }
 
+// 加载笔记数据 - 支持分页和分类筛选
 async function loadNotes() {
   if (loading.value) return
   loading.value = true
@@ -494,8 +542,10 @@ async function loadNotes() {
   }
 }
 
+// 加载更多笔记 - 简单调用loadNotes
 function loadMore() { loadNotes() }
 
+// 切换标签页 - 重置分页并重新加载数据
 function switchFeed(key) {
   activeFeed.value = key
   page.value = 1
@@ -503,6 +553,7 @@ function switchFeed(key) {
   loadNotes()
 }
 
+// 选择分类 - 重置分页并重新加载数据
 function selectCategory(cat) {
   activeCategory.value = cat.key
   page.value = 1
@@ -510,6 +561,7 @@ function selectCategory(cat) {
   loadNotes()
 }
 
+// 加载热门直播房间
 async function loadPopularRooms() {
   try {
     const response = await roomApi.getRoomList(1, 5, 1)
@@ -519,6 +571,7 @@ async function loadPopularRooms() {
   } catch (error) { console.error(error) }
 }
 
+// 加载通知列表和未读数量
 async function loadNotifications() {
   if (!authStore.isLoggedIn) return
   try {
@@ -529,16 +582,19 @@ async function loadNotifications() {
   } catch (error) { console.error(error) }
 }
 
+// 打开搜索模态框并聚焦输入框
 function openSearch() {
   showSearch.value = true
   nextTick(() => searchInputRef.value?.focus())
 }
 
+// 搜索防抖函数 - 300ms延迟执行搜索
 function debounceSearch() {
   if (searchTimer) clearTimeout(searchTimer)
   searchTimer = setTimeout(performSearch, 300)
 }
 
+// 执行搜索 - 并行搜索笔记和用户
 async function performSearch() {
   if (!searchKeyword.value.trim()) { searchResults.value = { notes: [], users: [] }; return }
   searching.value = true
@@ -555,17 +611,20 @@ async function performSearch() {
   finally { searching.value = false }
 }
 
+// 清空搜索历史
 function clearHistory() {
   searchHistory.value = []
   localStorage.removeItem('searchHistory')
 }
 
+// 添加搜索历史 - 去重并限制10条
 function addToHistory(kw) {
   if (!kw) return
   searchHistory.value = [kw, ...searchHistory.value.filter(h => h !== kw)].slice(0, 10)
   localStorage.setItem('searchHistory', JSON.stringify(searchHistory.value))
 }
 
+// 处理点赞操作 - 切换点赞状态并更新计数
 async function handleLike(note) {
   if (!authStore.isLoggedIn) { router.push('/login'); return }
   try {
@@ -575,16 +634,19 @@ async function handleLike(note) {
   } catch (error) { ElMessage.error('操作失败') }
 }
 
+// 跳转到笔记详情页
 function goToNote(note) {
   addToHistory(searchKeyword.value)
   router.push(`/note/${note.id}`)
 }
 
+// 跳转到直播房间
 function goToRoom(room) {
   if (!authStore.isLoggedIn) { router.push('/login'); return }
   router.push(`/room/${room.id}`)
 }
 
+// 处理通知点击 - 标记已读并跳转相关页面
 async function handleNotificationClick(notif) {
   if (!notif.isRead) {
     notif.isRead = true
@@ -597,6 +659,7 @@ async function handleNotificationClick(notif) {
   }
 }
 
+// 标记所有通知为已读
 async function markAllRead() {
   try {
     await notificationApi.markAllAsRead()
@@ -605,12 +668,14 @@ async function markAllRead() {
   } catch (error) {}
 }
 
+// 处理退出登录
 function handleLogout() {
   authStore.logout()
   showUserMenu.value = false
   router.push('/')
 }
 
+// 格式化时间为相对时间
 function formatTime(time) {
   if (!time) return ''
   const diff = new Date() - new Date(time)
@@ -620,16 +685,19 @@ function formatTime(time) {
   return `${Math.floor(diff / 86400000)}天前`
 }
 
+// 处理页面滚动事件 - 更新导航栏样式
 function handleScroll() {
   isScrolled.value = window.scrollY > 20
 }
 
+// 处理点击外部事件 - 关闭用户菜单
 function handleClickOutside(e) {
   if (showUserMenu.value && !e.target.closest('.user-menu')) {
     showUserMenu.value = false
   }
 }
 
+// 组件挂载时执行
 onMounted(() => {
   loadNotes()
   loadPopularRooms()
@@ -641,6 +709,7 @@ onMounted(() => {
   document.addEventListener('click', handleClickOutside)
 })
 
+// 组件卸载时清理资源
 onUnmounted(() => {
   if (searchTimer) clearTimeout(searchTimer)
   if (notifTimer) clearInterval(notifTimer)
@@ -650,6 +719,7 @@ onUnmounted(() => {
 </script>
 
 <style scoped>
+/* 主容器样式 - 深色渐变背景 */
 .home {
   min-height: 100vh;
   background: linear-gradient(135deg, #0a0a0f 0%, #1a1a2e 50%, #16213e 100%);
@@ -657,6 +727,7 @@ onUnmounted(() => {
   overflow-x: hidden;
 }
 
+/* 背景装饰层 - 渐变球体和粒子效果 */
 .ambient-bg {
   position: fixed;
   inset: 0;
@@ -664,6 +735,7 @@ onUnmounted(() => {
   z-index: 0;
 }
 
+/* 渐变球体基础样式 */
 .gradient-orb {
   position: absolute;
   border-radius: 50%;
@@ -671,6 +743,7 @@ onUnmounted(() => {
   opacity: 0.4;
 }
 
+/* 三个渐变球体的具体位置和动画 */
 .orb-1 {
   width: 600px;
   height: 600px;
@@ -698,6 +771,7 @@ onUnmounted(() => {
   animation: float3 30s ease-in-out infinite;
 }
 
+/* 球体浮动动画 */
 @keyframes float1 {
   0%, 100% { transform: translate(0, 0) scale(1); }
   50% { transform: translate(-50px, 50px) scale(1.1); }
@@ -713,11 +787,13 @@ onUnmounted(() => {
   50% { transform: translate(-20px, 40px); }
 }
 
+/* 浮动粒子容器 */
 .floating-particles {
   position: absolute;
   inset: 0;
 }
 
+/* 粒子样式 */
 .particle {
   position: absolute;
   width: 4px;
@@ -727,6 +803,7 @@ onUnmounted(() => {
   animation: float-particle linear infinite;
 }
 
+/* 粒子漂浮动画 */
 @keyframes float-particle {
   0% { transform: translateY(100vh) rotate(0deg); opacity: 0; }
   10% { opacity: 1; }
@@ -734,6 +811,7 @@ onUnmounted(() => {
   100% { transform: translateY(-100vh) rotate(720deg); opacity: 0; }
 }
 
+/* 玻璃态导航栏 - 粘性定位 */
 .glass-header {
   position: sticky;
   top: 0;
@@ -744,11 +822,13 @@ onUnmounted(() => {
   transition: all 0.3s ease;
 }
 
+/* 滚动时的导航栏样式 */
 .glass-header.scrolled {
   background: rgba(10, 10, 15, 0.9);
   box-shadow: 0 4px 30px rgba(0, 0, 0, 0.3);
 }
 
+/* 导航栏内部容器 */
 .header-inner {
   max-width: 1400px;
   margin: 0 auto;
@@ -758,6 +838,7 @@ onUnmounted(() => {
   gap: 32px;
 }
 
+/* Logo区域 */
 .logo-section {
   display: flex;
   align-items: center;
@@ -774,6 +855,7 @@ onUnmounted(() => {
   flex-direction: column;
 }
 
+/* 品牌名称 - 渐变文字效果 */
 .brand {
   font-size: 22px;
   font-weight: 800;
@@ -791,11 +873,13 @@ onUnmounted(() => {
   text-transform: uppercase;
 }
 
+/* 搜索框容器 */
 .search-wrapper {
   flex: 1;
   max-width: 500px;
 }
 
+/* 搜索框样式 - 玻璃态效果 */
 .search-box {
   display: flex;
   align-items: center;
@@ -826,6 +910,7 @@ onUnmounted(() => {
   font-size: 14px;
 }
 
+/* 快捷键提示 */
 .search-shortcut {
   display: flex;
   gap: 4px;

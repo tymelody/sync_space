@@ -83,8 +83,8 @@
             </div>
           </div>
 
-          <div class="note-content">
-            <p>{{ note.content }}</p>
+          <div class="note-content" ref="contentRef">
+            <div v-html="renderedContent"></div>
           </div>
 
           <div class="tags-section" v-if="note.tags && parsedTags.length > 0">
@@ -276,6 +276,40 @@
       </div>
     </main>
 
+    <div class="annotation-panel" v-if="selectedCodeBlock !== null">
+      <div class="panel-header">
+        <h3>代码标注</h3>
+        <button class="close-btn" @click="selectedCodeBlock = null">×</button>
+      </div>
+      <div class="panel-content">
+        <div class="annotation-list">
+          <div
+            v-for="(annotation, index) in annotations.filter(a => a.blockIndex === selectedCodeBlock)"
+            :key="index"
+            class="annotation-item"
+          >
+            <div class="annotation-header">
+              <span class="annotation-author">{{ annotation.author }}</span>
+              <span class="annotation-time">{{ formatTime(annotation.time) }}</span>
+              <button class="delete-btn" @click="removeAnnotation(index)">×</button>
+            </div>
+            <div class="annotation-text">{{ annotation.text }}</div>
+          </div>
+          <div v-if="annotations.filter(a => a.blockIndex === selectedCodeBlock).length === 0" class="empty-annotations">
+            暂无标注
+          </div>
+        </div>
+        <div class="annotation-input">
+          <button class="add-annotation-btn" @click="addAnnotation">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+              <path d="M12 5V19M5 12H19" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            添加标注
+          </button>
+        </div>
+      </div>
+    </div>
+
     <div class="image-preview-modal" v-if="previewIndex >= 0" @click="closePreview">
       <button class="preview-close" @click="closePreview">
         <svg width="32" height="32" viewBox="0 0 24 24" fill="none">
@@ -303,11 +337,13 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted, onUnmounted } from 'vue'
+import { ref, computed, onMounted, onUnmounted, nextTick } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
 import { noteApi, userApi } from '@/api'
 import { ElMessage } from 'element-plus'
+import hljs from 'highlight.js'
+import 'highlight.js/styles/atom-one-dark.css'
 
 const route = useRoute()
 const router = useRouter()
@@ -325,6 +361,10 @@ const loading = ref(true)
 const likeAnimating = ref(false)
 const collectAnimating = ref(false)
 const particlesRef = ref(null)
+const contentRef = ref(null)
+const codeBlocks = ref([])
+const selectedCodeBlock = ref(null)
+const annotations = ref([])
 
 const defaultAvatar = 'https://api.dicebear.com/7.x/avataaars/svg?seed=default'
 const defaultCover = 'https://picsum.photos/400/300?random=cover'
@@ -348,6 +388,71 @@ const parsedTags = computed(() => {
     return []
   }
 })
+
+const renderedContent = computed(() => {
+  if (!note.value?.content) return ''
+  
+  let content = note.value.content
+  
+  content = content.replace(/```(\w+)?\n([\s\S]*?)```/g, (match, lang, code) => {
+    const language = lang || 'plaintext'
+    try {
+      const highlighted = hljs.highlight(code, { language }).value
+      return `<pre class="code-block" data-lang="${language}"><code>${highlighted}</code></pre>`
+    } catch (error) {
+      return `<pre class="code-block" data-lang="plaintext"><code>${code}</code></pre>`
+    }
+  })
+  
+  content = content.replace(/\n/g, '<br>')
+  
+  return content
+})
+
+function highlightCodeBlocks() {
+  nextTick(() => {
+    if (!contentRef.value) return
+    
+    const blocks = contentRef.value.querySelectorAll('pre.code-block')
+    codeBlocks.value = Array.from(blocks)
+    
+    blocks.forEach((block, index) => {
+      block.setAttribute('data-index', index)
+      block.addEventListener('click', () => handleCodeBlockClick(block, index))
+    })
+  })
+}
+
+function handleCodeBlockClick(block, index) {
+  selectedCodeBlock.value = index
+  
+  codeBlocks.value.forEach((b, i) => {
+    b.classList.toggle('selected', i === index)
+  })
+}
+
+function addAnnotation() {
+  if (selectedCodeBlock.value === null) {
+    ElMessage.warning('请先选择代码块')
+    return
+  }
+  
+  const annotationText = prompt('请输入标注内容：')
+  if (annotationText) {
+    annotations.value.push({
+      blockIndex: selectedCodeBlock.value,
+      text: annotationText,
+      author: authStore.username,
+      time: new Date().toISOString()
+    })
+    ElMessage.success('标注添加成功')
+  }
+}
+
+function removeAnnotation(index) {
+  annotations.value.splice(index, 1)
+  ElMessage.success('标注已删除')
+}
 
 let particleInterval = null
 
@@ -532,6 +637,7 @@ function formatTime(time) {
 
 onMounted(async () => {
   await loadNote()
+  highlightCodeBlocks()
   loadComments()
   loadRelatedNotes()
   createParticles()
@@ -895,13 +1001,205 @@ onUnmounted(() => {
 
 .note-content {
   margin-bottom: 32px;
-}
-
-.note-content p {
   font-size: 17px;
   line-height: 1.9;
   color: rgba(255, 255, 255, 0.85);
-  white-space: pre-wrap;
+}
+
+.note-content p {
+  margin-bottom: 16px;
+}
+
+.note-content pre.code-block {
+  background: rgba(0, 0, 0, 0.5);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 12px;
+  padding: 20px;
+  margin: 20px 0;
+  overflow-x: auto;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  position: relative;
+}
+
+.note-content pre.code-block:hover {
+  border-color: #667eea;
+  box-shadow: 0 0 20px rgba(102, 126, 234, 0.2);
+}
+
+.note-content pre.code-block.selected {
+  border-color: #667eea;
+  background: rgba(102, 126, 234, 0.1);
+  box-shadow: 0 0 20px rgba(102, 126, 234, 0.3);
+}
+
+.note-content pre.code-block::before {
+  content: attr(data-lang);
+  position: absolute;
+  top: 8px;
+  right: 12px;
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.4);
+  background: rgba(255, 255, 255, 0.1);
+  padding: 4px 8px;
+  border-radius: 6px;
+}
+
+.note-content code {
+  font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.note-content code.hljs {
+  background: transparent;
+  padding: 0;
+}
+
+.annotation-panel {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 500px;
+  max-height: 70vh;
+  background: rgba(20, 20, 30, 0.95);
+  backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 20px;
+  z-index: 1000;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+}
+
+.panel-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 20px 24px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.panel-header h3 {
+  font-size: 18px;
+  font-weight: 700;
+  color: white;
+  margin: 0;
+}
+
+.close-btn {
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 255, 255, 0.1);
+  border: none;
+  border-radius: 8px;
+  color: white;
+  font-size: 20px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.close-btn:hover {
+  background: rgba(255, 255, 255, 0.2);
+  transform: rotate(90deg);
+}
+
+.panel-content {
+  padding: 24px;
+  overflow-y: auto;
+  max-height: calc(70vh - 80px);
+}
+
+.annotation-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.annotation-item {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 12px;
+  padding: 16px;
+  position: relative;
+}
+
+.annotation-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.annotation-author {
+  font-weight: 600;
+  color: #667eea;
+  font-size: 14px;
+}
+
+.annotation-time {
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.4);
+}
+
+.delete-btn {
+  width: 24px;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 107, 107, 0.2);
+  border: none;
+  border-radius: 6px;
+  color: #ff6b6b;
+  font-size: 16px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.delete-btn:hover {
+  background: rgba(255, 107, 107, 0.3);
+  transform: scale(1.1);
+}
+
+.annotation-text {
+  font-size: 14px;
+  line-height: 1.6;
+  color: rgba(255, 255, 255, 0.8);
+}
+
+.empty-annotations {
+  text-align: center;
+  padding: 32px;
+  color: rgba(255, 255, 255, 0.4);
+  font-size: 14px;
+}
+
+.annotation-input {
+  display: flex;
+  justify-content: center;
+}
+
+.add-annotation-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 24px;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  border: none;
+  border-radius: 12px;
+  color: white;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.add-annotation-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(102, 126, 234, 0.4);
 }
 
 .tags-section {
