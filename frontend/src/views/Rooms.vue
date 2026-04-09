@@ -188,7 +188,7 @@ async function handleCreateRoom() {
   try {
     const response = await roomApi.createRoom(newRoom.value)
     if (response.data.code === 200) {
-      ElMessage.success('房间创建成功！')
+      ElMessage.success('房间创建成功')
       showCreateModal.value = false
       newRoom.value = { title: '', mediaUrl: '', type: 'movie' }
       await loadRooms()
@@ -212,7 +212,7 @@ onMounted(() => {
 .rooms-page { min-height: 100vh; background: linear-gradient(135deg, #0a0a0f 0%, #1a1a2e 50%, #16213e 100%); position: relative; }
 .bg-gradient-orbs { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; overflow: hidden; z-index: 0; }
 .orb { position: absolute; border-radius: 50%; filter: blur(80px); opacity: 0.3; animation: float 20s ease-in-out infinite; }
-.orb-1 { width: 600px; height: 600px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); top: -200px; right: -200px; }
+.orb-1 { width: 600px; height: 600px; background: linear-gradient(135deg, #ff6b6b 0%, #ff8e53 100%); top: -200px; right: -200px; }
 .orb-2 { width: 500px; height: 500px; background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); bottom: -150px; left: -150px; animation-delay: -5s; }
 .orb-3 { width: 400px; height: 400px; background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%); top: 50%; left: 50%; transform: translate(-50%, -50%); animation-delay: -10s; }
 @keyframes float { 0%, 100% { transform: translate(0, 0) scale(1); } 25% { transform: translate(50px, -50px) scale(1.1); } 50% { transform: translate(-30px, 30px) scale(0.95); } 75% { transform: translate(-50px, -30px) scale(1.05); } }
@@ -222,7 +222,7 @@ onMounted(() => {
 .back-button { display: flex; align-items: center; gap: 8px; background: rgba(255, 255, 255, 0.1); border: 1px solid rgba(255, 255, 255, 0.1); color: white; padding: 10px 20px; border-radius: 12px; cursor: pointer; transition: all 0.3s ease; font-size: 14px; }
 .back-button:hover { background: rgba(255, 255, 255, 0.2); transform: translateX(-4px); }
 .header-title { font-size: 20px; font-weight: 700; color: white; }
-.create-btn { display: flex; align-items: center; gap: 8px; padding: 10px 20px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border: none; border-radius: 12px; color: white; font-size: 14px; font-weight: 600; cursor: pointer; transition: all 0.3s ease; }
+.create-btn { display: flex; align-items: center; gap: 8px; padding: 10px 20px; background: linear-gradient(135deg, #ff6b6b 0%, #ff8e53 100%); border: none; border-radius: 12px; color: white; font-size: 14px; font-weight: 600; cursor: pointer; transition: all 0.3s ease; }
 .create-btn:hover { transform: scale(1.05); box-shadow: 0 8px 24px rgba(102, 126, 234, 0.4); }
 
 .main-content { position: relative; z-index: 2; max-width: 1200px; margin: 0 auto; padding: 32px 24px; }
@@ -233,7 +233,7 @@ onMounted(() => {
 .hero-subtitle { font-size: 15px; color: rgba(255, 255, 255, 0.6); max-width: 400px; }
 .hero-stats { display: flex; gap: 48px; }
 .stat-item { text-align: center; }
-.stat-value { display: block; font-size: 36px; font-weight: 800; background: linear-gradient(135deg, #667eea, #764ba2); -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 8px; }
+.stat-value { display: block; font-size: 36px; font-weight: 800; background: linear-gradient(135deg, #ff6b6b, #ff8e53); -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 8px; }
 .stat-label { font-size: 14px; color: rgba(255, 255, 255, 0.5); }
 
 .rooms-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 24px; }
@@ -255,7 +255,7 @@ onMounted(() => {
 .host-name { font-size: 13px; color: rgba(255, 255, 255, 0.7); }
 .room-code-display { display: flex; align-items: center; justify-content: space-between; padding: 10px 14px; background: rgba(102, 126, 234, 0.1); border-radius: 10px; }
 .code-label { font-size: 12px; color: rgba(255, 255, 255, 0.5); }
-.code-value { font-size: 14px; font-weight: 600; color: #667eea; font-family: monospace; }
+.code-value { font-size: 14px; font-weight: 600; color: #ff6b6b; font-family: monospace; }
 
 .empty-state { text-align: center; padding: 80px 32px; color: rgba(255, 255, 255, 0.4); }
 .empty-state svg { margin-bottom: 24px; opacity: 0.5; }
@@ -273,16 +273,16 @@ onMounted(() => {
 .form-group:last-child { margin-bottom: 0; }
 .form-group label { display: block; font-size: 14px; font-weight: 500; color: rgba(255, 255, 255, 0.8); margin-bottom: 10px; }
 .form-group input { width: 100%; padding: 14px 16px; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 12px; color: white; font-size: 14px; outline: none; transition: all 0.3s ease; }
-.form-group input:focus { border-color: #667eea; background: rgba(102, 126, 234, 0.1); }
+.form-group input:focus { border-color: #ff6b6b; background: rgba(102, 126, 234, 0.1); }
 .form-group input::placeholder { color: rgba(255, 255, 255, 0.4); }
 .type-options { display: flex; gap: 10px; }
 .type-btn { flex: 1; padding: 12px; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 10px; color: rgba(255, 255, 255, 0.7); font-size: 14px; cursor: pointer; transition: all 0.3s ease; }
 .type-btn:hover { background: rgba(255, 255, 255, 0.1); }
-.type-btn.active { background: rgba(102, 126, 234, 0.2); border-color: #667eea; color: #667eea; }
+.type-btn.active { background: rgba(102, 126, 234, 0.2); border-color: #ff6b6b; color: #ff6b6b; }
 .modal-footer { display: flex; gap: 12px; padding: 20px 24px; border-top: 1px solid rgba(255, 255, 255, 0.1); }
 .cancel-btn { flex: 1; padding: 14px; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 12px; color: rgba(255, 255, 255, 0.7); font-size: 14px; cursor: pointer; transition: all 0.3s ease; }
 .cancel-btn:hover { background: rgba(255, 255, 255, 0.1); }
-.confirm-btn { flex: 1; padding: 14px; background: linear-gradient(135deg, #667eea, #764ba2); border: none; border-radius: 12px; color: white; font-size: 14px; font-weight: 600; cursor: pointer; transition: all 0.3s ease; }
+.confirm-btn { flex: 1; padding: 14px; background: linear-gradient(135deg, #ff6b6b, #ff8e53); border: none; border-radius: 12px; color: white; font-size: 14px; font-weight: 600; cursor: pointer; transition: all 0.3s ease; }
 .confirm-btn:hover:not(:disabled) { transform: scale(1.02); box-shadow: 0 8px 24px rgba(102, 126, 234, 0.4); }
 .confirm-btn:disabled { opacity: 0.5; cursor: not-allowed; }
 

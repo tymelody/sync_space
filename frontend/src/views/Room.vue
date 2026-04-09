@@ -628,7 +628,7 @@ onUnmounted(() => {
 .orb-1 {
   width: 600px;
   height: 600px;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: linear-gradient(135deg, #ff6b6b 0%, #ff8e53 100%);
   top: -200px;
   right: -200px;
   animation-delay: 0s;
@@ -832,7 +832,7 @@ onUnmounted(() => {
   width: 60px;
   height: 60px;
   border: 4px solid rgba(255, 255, 255, 0.1);
-  border-top-color: #667eea;
+  border-top-color: #ff6b6b;
   border-radius: 50%;
   animation: spin 1s linear infinite;
 }
@@ -883,7 +883,7 @@ onUnmounted(() => {
 
 .progress-fill {
   height: 100%;
-  background: linear-gradient(90deg, #667eea, #764ba2);
+  background: linear-gradient(90deg, #ff6b6b, #ff8e53);
   border-radius: 3px;
   transition: width 0.1s linear;
 }
@@ -1081,7 +1081,7 @@ onUnmounted(() => {
 
 .member-role {
   font-size: 11px;
-  color: #667eea;
+  color: #ff6b6b;
 }
 
 .empty-members, .empty-danmaku {
@@ -1137,7 +1137,7 @@ onUnmounted(() => {
 }
 
 .danmaku-input:focus {
-  border-color: #667eea;
+  border-color: #ff6b6b;
   background: rgba(102, 126, 234, 0.1);
 }
 
@@ -1151,7 +1151,7 @@ onUnmounted(() => {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: linear-gradient(135deg, #667eea, #764ba2);
+  background: linear-gradient(135deg, #ff6b6b, #ff8e53);
   border: none;
   border-radius: 12px;
   color: white;
@@ -1185,7 +1185,7 @@ onUnmounted(() => {
   width: 48px;
   height: 48px;
   border: 3px solid rgba(255, 255, 255, 0.1);
-  border-top-color: #667eea;
+  border-top-color: #ff6b6b;
   border-radius: 50%;
   animation: spin 1s linear infinite;
 }

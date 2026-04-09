@@ -24,8 +24,8 @@
                 <circle cx="24" cy="24" r="4" fill="url(#logoGradient)"/>
                 <defs>
                   <linearGradient id="logoGradient" x1="0" y1="0" x2="48" y2="48">
-                    <stop offset="0%" stop-color="#667eea"/>
-                    <stop offset="100%" stop-color="#764ba2"/>
+                    <stop offset="0%" stop-color="#ff6b6b"/>
+                    <stop offset="100%" stop-color="#ff8e53"/>
                   </linearGradient>
                 </defs>
               </svg>
@@ -149,10 +149,10 @@
         <div class="feature-card glass-card">
           <div class="feature-icon">
             <svg width="32" height="32" viewBox="0 0 24 24" fill="none">
-              <path d="M17 21V19C17 17.9391 16.5786 16.9217 15.8284 16.1716C15.0783 15.4214 14.0609 15 13 15H5C3.93913 15 2.92172 15.4214 2.17157 16.1716C1.42143 16.9217 1 17.9391 1 19V21" stroke="#667eea" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-              <circle cx="9" cy="7" r="4" stroke="#667eea" stroke-width="2"/>
-              <path d="M23 21V19C22.9993 18.1137 22.7044 17.2528 22.1614 16.5523C21.6184 15.8519 20.8581 15.3516 20 15.13" stroke="#667eea" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-              <path d="M16 3.13C16.8604 3.35031 17.623 3.85071 18.1676 4.55232C18.7122 5.25392 19.0078 6.11683 19.0078 7.005C19.0078 7.89318 18.7122 8.75608 18.1676 9.45769C17.623 10.1593 16.8604 10.6597 16 10.88" stroke="#667eea" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M17 21V19C17 17.9391 16.5786 16.9217 15.8284 16.1716C15.0783 15.4214 14.0609 15 13 15H5C3.93913 15 2.92172 15.4214 2.17157 16.1716C1.42143 16.9217 1 17.9391 1 19V21" stroke="#ff6b6b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              <circle cx="9" cy="7" r="4" stroke="#ff6b6b" stroke-width="2"/>
+              <path d="M23 21V19C22.9993 18.1137 22.7044 17.2528 22.1614 16.5523C21.6184 15.8519 20.8581 15.3516 20 15.13" stroke="#ff6b6b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M16 3.13C16.8604 3.35031 17.623 3.85071 18.1676 4.55232C18.7122 5.25392 19.0078 6.11683 19.0078 7.005C19.0078 7.89318 18.7122 8.75608 18.1676 9.45769C17.623 10.1593 16.8604 10.6597 16 10.88" stroke="#ff6b6b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
             </svg>
           </div>
           <h3>兴趣共鸣</h3>
@@ -293,7 +293,7 @@ onMounted(() => {
 .orb-1 {
   width: 600px;
   height: 600px;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: linear-gradient(135deg, #ff6b6b 0%, #ff8e53 100%);
   top: -200px;
   right: -200px;
   animation-delay: 0s;
@@ -446,7 +446,7 @@ onMounted(() => {
 .brand-name {
   font-size: 36px;
   font-weight: 800;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: linear-gradient(135deg, #ff6b6b 0%, #ff8e53 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
@@ -483,7 +483,7 @@ onMounted(() => {
 }
 
 .input-wrapper.focused {
-  border-color: #667eea;
+  border-color: #ff6b6b;
   background: rgba(102, 126, 234, 0.1);
 }
 
@@ -500,7 +500,7 @@ onMounted(() => {
 }
 
 .input-wrapper.focused .input-icon {
-  color: #667eea;
+  color: #ff6b6b;
 }
 
 .input-field {
@@ -539,7 +539,7 @@ onMounted(() => {
   transform: translateX(-50%);
   width: 0;
   height: 2px;
-  background: linear-gradient(90deg, #667eea, #764ba2);
+  background: linear-gradient(90deg, #ff6b6b, #ff8e53);
   transition: width 0.3s ease;
   border-radius: 2px;
 }
@@ -583,8 +583,8 @@ onMounted(() => {
 }
 
 .remember-me input:checked + .checkmark {
-  background: linear-gradient(135deg, #667eea, #764ba2);
-  border-color: #667eea;
+  background: linear-gradient(135deg, #ff6b6b, #ff8e53);
+  border-color: #ff6b6b;
 }
 
 .remember-me input:checked + .checkmark::after {
@@ -600,20 +600,20 @@ onMounted(() => {
 }
 
 .forgot-link {
-  color: #667eea;
+  color: #ff6b6b;
   font-size: 14px;
   text-decoration: none;
   transition: color 0.3s ease;
 }
 
 .forgot-link:hover {
-  color: #764ba2;
+  color: #ff8e53;
 }
 
 .login-btn {
   width: 100%;
   padding: 16px;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: linear-gradient(135deg, #ff6b6b 0%, #ff8e53 100%);
   border: none;
   border-radius: 16px;
   color: white;
@@ -736,7 +736,7 @@ onMounted(() => {
   display: flex;
   align-items: center;
   gap: 4px;
-  color: #667eea;
+  color: #ff6b6b;
   font-size: 14px;
   font-weight: 600;
   text-decoration: none;
@@ -744,7 +744,7 @@ onMounted(() => {
 }
 
 .register-link:hover {
-  color: #764ba2;
+  color: #ff8e53;
   gap: 8px;
 }
 
@@ -803,7 +803,7 @@ onMounted(() => {
 
 .demo-value {
   font-size: 14px;
-  color: #667eea;
+  color: #ff6b6b;
   font-weight: 600;
   font-family: monospace;
 }
@@ -836,5 +836,79 @@ onMounted(() => {
     width: calc(100% - 40px);
     justify-content: center;
   }
+}
+
+/* Minimal page-level overrides */
+.login-page {
+  background: transparent !important;
+}
+
+.bg-gradient-orbs,
+.floating-shapes,
+.particles {
+  display: none !important;
+}
+
+.login-container {
+  gap: 28px;
+  max-width: 920px;
+}
+
+.login-card {
+  width: 420px;
+  padding: 32px;
+}
+
+.card-header {
+  margin-bottom: 24px;
+}
+
+.logo-icon {
+  animation: none !important;
+}
+
+.brand-name {
+  font-size: 30px;
+  letter-spacing: 2px;
+}
+
+.subtitle {
+  letter-spacing: 0;
+}
+
+.login-form {
+  gap: 16px;
+}
+
+.input-wrapper {
+  border-radius: 12px;
+}
+
+.input-field {
+  padding-top: 14px;
+  padding-bottom: 14px;
+}
+
+.feature-showcase {
+  gap: 14px;
+}
+
+.feature-card {
+  width: 240px;
+  padding: 18px;
+}
+
+.feature-card:hover {
+  transform: none;
+}
+
+.social-btn {
+  width: 44px;
+  height: 44px;
+}
+
+.demo-hint {
+  border-radius: 12px !important;
+  padding: 10px 16px;
 }
 </style>

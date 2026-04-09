@@ -686,7 +686,7 @@ onUnmounted(() => {
 .orb-1 {
   width: 600px;
   height: 600px;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: linear-gradient(135deg, #ff6b6b 0%, #ff8e53 100%);
   top: -200px;
   right: -200px;
   animation-delay: 0s;
@@ -866,14 +866,14 @@ onUnmounted(() => {
 
 .author-avatar:hover {
   transform: scale(1.1);
-  border-color: #667eea;
+  border-color: #ff6b6b;
 }
 
 .avatar-glow {
   position: absolute;
   inset: -4px;
   border-radius: 50%;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: linear-gradient(135deg, #ff6b6b 0%, #ff8e53 100%);
   opacity: 0;
   z-index: -1;
   transition: opacity 0.3s ease;
@@ -904,7 +904,7 @@ onUnmounted(() => {
 
 .follow-btn {
   padding: 10px 24px;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: linear-gradient(135deg, #ff6b6b 0%, #ff8e53 100%);
   border: none;
   border-radius: 12px;
   color: white;
@@ -1217,7 +1217,7 @@ onUnmounted(() => {
   background: rgba(102, 126, 234, 0.15);
   border: 1px solid rgba(102, 126, 234, 0.3);
   border-radius: 20px;
-  color: #667eea;
+  color: #ff6b6b;
   text-decoration: none;
   font-size: 14px;
   transition: all 0.3s ease;
@@ -1364,7 +1364,7 @@ onUnmounted(() => {
 
 .comment-textarea:focus {
   outline: none;
-  border-color: #667eea;
+  border-color: #ff6b6b;
   background: rgba(255, 255, 255, 0.08);
 }
 
@@ -1396,7 +1396,7 @@ onUnmounted(() => {
 
 .submit-btn {
   padding: 10px 24px;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: linear-gradient(135deg, #ff6b6b 0%, #ff8e53 100%);
   border: none;
   border-radius: 8px;
   color: white;
@@ -1421,7 +1421,7 @@ onUnmounted(() => {
   background: rgba(102, 126, 234, 0.1);
   border-radius: 8px;
   font-size: 13px;
-  color: #667eea;
+  color: #ff6b6b;
 }
 
 .login-prompt {
@@ -1439,7 +1439,7 @@ onUnmounted(() => {
 
 .login-prompt .login-btn {
   padding: 12px 32px;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: linear-gradient(135deg, #ff6b6b 0%, #ff8e53 100%);
   border: none;
   border-radius: 12px;
   color: white;
@@ -1531,7 +1531,7 @@ onUnmounted(() => {
 }
 
 .reply-btn:hover {
-  color: #667eea;
+  color: #ff6b6b;
 }
 
 .parent-comment-ref {
@@ -1543,7 +1543,7 @@ onUnmounted(() => {
   background: rgba(102, 126, 234, 0.1);
   border-radius: 8px;
   font-size: 13px;
-  color: #667eea;
+  color: #ff6b6b;
 }
 
 .empty-comments {
@@ -1761,7 +1761,7 @@ onUnmounted(() => {
   width: 48px;
   height: 48px;
   border: 3px solid rgba(255, 255, 255, 0.1);
-  border-top-color: #667eea;
+  border-top-color: #ff6b6b;
   border-radius: 50%;
   animation: spin 1s linear infinite;
 }
