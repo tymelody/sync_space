@@ -41,8 +41,8 @@
               <h1 class="profile-name">{{ user.username }}</h1>
               <div class="verified-badge" v-if="user.verified">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
-                  <path d="M22 11.08V12C21.9988 14.7564 21.3005 17.4508 20.0093 19.7745C18.7182 22.0981 16.9033 23.9992 14.7914 25.2024C12.6795 26.4056 10.3483 26.8554 8.04817 26.5097C5.74804 26.1641 3.58845 25.039 1.83879 23.2847C0.0891243 21.5303 -0.290321 19.0211 0.137887 16.5952C0.566095 14.1692 1.69798 11.9689 3.33884 10.3447C4.9797 8.72042 7.04129 7.773 9.22 7.64" stroke="#667eea" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-                  <path d="M22 4L12 14.01L9 11.01" stroke="#667eea" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                  <path d="M22 11.08V12C21.9988 14.7564 21.3005 17.4508 20.0093 19.7745C18.7182 22.0981 16.9033 23.9992 14.7914 25.2024C12.6795 26.4056 10.3483 26.8554 8.04817 26.5097C5.74804 26.1641 3.58845 25.039 1.83879 23.2847C0.0891243 21.5303 -0.290321 19.0211 0.137887 16.5952C0.566095 14.1692 1.69798 11.9689 3.33884 10.3447C4.9797 8.72042 7.04129 7.773 9.22 7.64" stroke="#ff6b6b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                  <path d="M22 4L12 14.01L9 11.01" stroke="#ff6b6b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
                 </svg>
               </div>
             </div>
@@ -462,7 +462,7 @@ onMounted(async () => {
 .orb-1 {
   width: 600px;
   height: 600px;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: linear-gradient(135deg, #ff6b6b 0%, #ff8e53 100%);
   top: -200px;
   right: -200px;
   animation-delay: 0s;
@@ -590,7 +590,7 @@ onMounted(async () => {
 .cover-gradient {
   position: absolute;
   inset: 0;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+  background: linear-gradient(135deg, #ff6b6b 0%, #ff8e53 50%, #f093fb 100%);
   opacity: 0.6;
 }
 
@@ -621,7 +621,7 @@ onMounted(async () => {
   position: absolute;
   inset: -6px;
   border-radius: 50%;
-  background: linear-gradient(135deg, #667eea, #764ba2, #f093fb);
+  background: linear-gradient(135deg, #ff6b6b, #ff8e53, #f093fb);
   z-index: 1;
   animation: ringPulse 3s ease-in-out infinite;
 }
@@ -672,7 +672,7 @@ onMounted(async () => {
   background: rgba(102, 126, 234, 0.15);
   border: 1px solid rgba(102, 126, 234, 0.3);
   border-radius: 20px;
-  color: #667eea;
+  color: #ff6b6b;
   font-size: 13px;
 }
 
@@ -685,7 +685,7 @@ onMounted(async () => {
   align-items: center;
   gap: 8px;
   padding: 12px 28px;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: linear-gradient(135deg, #ff6b6b 0%, #ff8e53 100%);
   border: none;
   border-radius: 12px;
   color: white;
@@ -798,7 +798,7 @@ onMounted(async () => {
   left: 24px;
   right: 24px;
   height: 3px;
-  background: linear-gradient(90deg, #667eea, #764ba2);
+  background: linear-gradient(90deg, #ff6b6b, #ff8e53);
   border-radius: 3px 3px 0 0;
 }
 
@@ -988,7 +988,7 @@ onMounted(async () => {
   width: 48px;
   height: 48px;
   border: 3px solid rgba(255, 255, 255, 0.1);
-  border-top-color: #667eea;
+  border-top-color: #ff6b6b;
   border-radius: 50%;
   animation: spin 1s linear infinite;
 }

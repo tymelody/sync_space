@@ -1,3 +1,7 @@
 {
+<<<<<<< HEAD
   "java.compile.nullAnalysis.mode": "automatic"
+=======
+    "java.compile.nullAnalysis.mode": "automatic"
+>>>>>>> 79dd7913a357af0007c984a752c564e9a84ef5f8
 }

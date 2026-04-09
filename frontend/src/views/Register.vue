@@ -24,8 +24,8 @@
                 <circle cx="24" cy="24" r="4" fill="url(#logoGradient)"/>
                 <defs>
                   <linearGradient id="logoGradient" x1="0" y1="0" x2="48" y2="48">
-                    <stop offset="0%" stop-color="#667eea"/>
-                    <stop offset="100%" stop-color="#764ba2"/>
+                    <stop offset="0%" stop-color="#ff6b6b"/>
+                    <stop offset="100%" stop-color="#ff8e53"/>
                   </linearGradient>
                 </defs>
               </svg>
@@ -242,7 +242,7 @@ const availableTags = [
   { name: '美食', icon: '🍜' },
   { name: '旅行', icon: '✈️' },
   { name: '科技', icon: '💻' },
-  { name: '运动', icon: '⚽' },
+  { name: '运动', icon: '🏃' },
   { name: '阅读', icon: '📖' }
 ]
 
@@ -272,10 +272,10 @@ const passwordStrengthWidth = computed(() => {
 
 const passwordStrengthText = computed(() => {
   const s = passwordStrength.value
-  if (s <= 1) return '弱'
+  if (s <= 1) return '较弱'
   if (s <= 2) return '一般'
   if (s <= 3) return '良好'
-  return '强'
+  return '很强'
 })
 
 function createParticles() {
@@ -386,7 +386,7 @@ onMounted(() => {
 .orb-1 {
   width: 600px;
   height: 600px;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: linear-gradient(135deg, #ff6b6b 0%, #ff8e53 100%);
   top: -200px;
   left: -200px;
   animation-delay: 0s;
@@ -539,7 +539,7 @@ onMounted(() => {
 .brand-name {
   font-size: 36px;
   font-weight: 800;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: linear-gradient(135deg, #ff6b6b 0%, #ff8e53 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
@@ -582,7 +582,7 @@ onMounted(() => {
 }
 
 .input-wrapper.focused {
-  border-color: #667eea;
+  border-color: #ff6b6b;
   background: rgba(102, 126, 234, 0.1);
 }
 
@@ -604,7 +604,7 @@ onMounted(() => {
 }
 
 .input-wrapper.focused .input-icon {
-  color: #667eea;
+  color: #ff6b6b;
 }
 
 .input-field {
@@ -648,7 +648,7 @@ onMounted(() => {
   transform: translateX(-50%);
   width: 0;
   height: 2px;
-  background: linear-gradient(90deg, #667eea, #764ba2);
+  background: linear-gradient(90deg, #ff6b6b, #ff8e53);
   transition: width 0.3s ease;
   border-radius: 2px;
 }
@@ -726,7 +726,7 @@ onMounted(() => {
 
 .tag-option.selected {
   background: rgba(102, 126, 234, 0.2);
-  border-color: #667eea;
+  border-color: #ff6b6b;
   color: white;
 }
 
@@ -769,8 +769,8 @@ onMounted(() => {
 }
 
 .agreement-checkbox input:checked + .checkmark {
-  background: linear-gradient(135deg, #667eea, #764ba2);
-  border-color: #667eea;
+  background: linear-gradient(135deg, #ff6b6b, #ff8e53);
+  border-color: #ff6b6b;
 }
 
 .agreement-checkbox input:checked + .checkmark::after {
@@ -786,19 +786,19 @@ onMounted(() => {
 }
 
 .agreement-link {
-  color: #667eea;
+  color: #ff6b6b;
   text-decoration: none;
   transition: color 0.3s ease;
 }
 
 .agreement-link:hover {
-  color: #764ba2;
+  color: #ff8e53;
 }
 
 .register-btn {
   width: 100%;
   padding: 16px;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: linear-gradient(135deg, #ff6b6b 0%, #ff8e53 100%);
   border: none;
   border-radius: 16px;
   color: white;
@@ -884,7 +884,7 @@ onMounted(() => {
   display: flex;
   align-items: center;
   gap: 4px;
-  color: #667eea;
+  color: #ff6b6b;
   font-size: 14px;
   font-weight: 600;
   text-decoration: none;
@@ -892,7 +892,7 @@ onMounted(() => {
 }
 
 .login-link:hover {
-  color: #764ba2;
+  color: #ff8e53;
   gap: 8px;
 }
 
@@ -911,7 +911,7 @@ onMounted(() => {
   font-weight: 800;
   color: white;
   margin-bottom: 12px;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: linear-gradient(135deg, #ff6b6b 0%, #ff8e53 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
@@ -979,7 +979,7 @@ onMounted(() => {
   display: block;
   font-size: 28px;
   font-weight: 800;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: linear-gradient(135deg, #ff6b6b 0%, #ff8e53 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
@@ -1032,5 +1032,102 @@ onMounted(() => {
     grid-template-columns: 1fr;
     max-width: 200px;
   }
+}
+
+/* Minimal page-level overrides */
+.register-page {
+  background: transparent !important;
+}
+
+.bg-gradient-orbs,
+.floating-shapes,
+.particles {
+  display: none !important;
+}
+
+.register-container {
+  gap: 28px;
+  max-width: 980px;
+}
+
+.register-card {
+  width: 460px;
+  padding: 32px;
+}
+
+.card-header {
+  margin-bottom: 24px;
+}
+
+.logo-icon {
+  animation: none !important;
+}
+
+.brand-name {
+  font-size: 30px;
+  letter-spacing: 2px;
+}
+
+.subtitle {
+  letter-spacing: 0;
+}
+
+.register-form {
+  gap: 16px;
+}
+
+.input-wrapper,
+.tag-option,
+.register-btn {
+  border-radius: 12px;
+}
+
+.input-field {
+  padding-top: 14px;
+  padding-bottom: 14px;
+}
+
+.features-panel {
+  max-width: 360px;
+  padding: 24px;
+}
+
+.features-header {
+  margin-bottom: 24px;
+}
+
+.features-header h2 {
+  font-size: 28px;
+}
+
+.feature-list {
+  gap: 18px;
+  margin-bottom: 24px;
+}
+
+.feature-number {
+  font-size: 24px;
+  min-width: 36px;
+}
+
+.feature-content h3 {
+  font-size: 16px;
+}
+
+.stats-grid {
+  gap: 12px;
+}
+
+.stat-item {
+  padding: 14px 10px;
+  border-radius: 12px;
+}
+
+.stat-item:hover {
+  transform: none;
+}
+
+.stat-value {
+  font-size: 22px;
 }
 </style>

@@ -34,8 +34,8 @@
       <div class="topic-hero glass-card">
         <div class="hero-icon">
           <svg width="48" height="48" viewBox="0 0 24 24" fill="none">
-            <path d="M20.59 13.41L13.42 20.58C13.2343 20.766 13.0137 20.9135 12.7709 21.0141C12.5281 21.1148 12.2678 21.1666 12.005 21.1666C11.7422 21.1666 11.4819 21.1148 11.2391 21.0141C10.9963 20.9135 10.7757 20.766 10.59 20.58L2 12V2H12L20.58 10.58C20.766 10.7757 20.9135 10.9963 21.0141 11.2391C21.1148 11.4819 21.1666 11.7422 21.1666 12.005C21.1666 12.2678 21.1148 12.5281 21.0141 12.7709C20.9135 13.0137 20.766 13.2343 20.58 13.43" stroke="#667eea" stroke-width="2"/>
-            <circle cx="7" cy="7" r="1.5" stroke="#667eea" stroke-width="2"/>
+            <path d="M20.59 13.41L13.42 20.58C13.2343 20.766 13.0137 20.9135 12.7709 21.0141C12.5281 21.1148 12.2678 21.1666 12.005 21.1666C11.7422 21.1666 11.4819 21.1148 11.2391 21.0141C10.9963 20.9135 10.7757 20.766 10.59 20.58L2 12V2H12L20.58 10.58C20.766 10.7757 20.9135 10.9963 21.0141 11.2391C21.1148 11.4819 21.1666 11.7422 21.1666 12.005C21.1666 12.2678 21.1148 12.5281 21.0141 12.7709C20.9135 13.0137 20.766 13.2343 20.58 13.43" stroke="#ff6b6b" stroke-width="2"/>
+            <circle cx="7" cy="7" r="1.5" stroke="#ff6b6b" stroke-width="2"/>
           </svg>
         </div>
         <div class="hero-stats">
@@ -165,7 +165,7 @@ onMounted(() => {
 .topic-page { min-height: 100vh; background: linear-gradient(135deg, #0a0a0f 0%, #1a1a2e 50%, #16213e 100%); position: relative; }
 .bg-gradient-orbs { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; overflow: hidden; z-index: 0; }
 .orb { position: absolute; border-radius: 50%; filter: blur(80px); opacity: 0.3; animation: float 20s ease-in-out infinite; }
-.orb-1 { width: 600px; height: 600px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); top: -200px; right: -200px; }
+.orb-1 { width: 600px; height: 600px; background: linear-gradient(135deg, #ff6b6b 0%, #ff8e53 100%); top: -200px; right: -200px; }
 .orb-2 { width: 500px; height: 500px; background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); bottom: -150px; left: -150px; animation-delay: -5s; }
 .orb-3 { width: 400px; height: 400px; background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%); top: 50%; left: 50%; transform: translate(-50%, -50%); animation-delay: -10s; }
 @keyframes float { 0%, 100% { transform: translate(0, 0) scale(1); } 25% { transform: translate(50px, -50px) scale(1.1); } 50% { transform: translate(-30px, 30px) scale(0.95); } 75% { transform: translate(-50px, -30px) scale(1.05); } }
@@ -177,7 +177,7 @@ onMounted(() => {
 .header-title-section { display: flex; flex-direction: column; gap: 4px; }
 .header-title { display: flex; align-items: center; gap: 10px; font-size: 20px; font-weight: 700; color: white; }
 .topic-count { font-size: 13px; color: rgba(255, 255, 255, 0.5); }
-.follow-topic-btn { padding: 10px 24px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border: none; border-radius: 12px; color: white; font-size: 14px; font-weight: 600; cursor: pointer; transition: all 0.3s ease; }
+.follow-topic-btn { padding: 10px 24px; background: linear-gradient(135deg, #ff6b6b 0%, #ff8e53 100%); border: none; border-radius: 12px; color: white; font-size: 14px; font-weight: 600; cursor: pointer; transition: all 0.3s ease; }
 .follow-topic-btn:hover { transform: scale(1.05); box-shadow: 0 8px 24px rgba(102, 126, 234, 0.4); }
 .follow-topic-btn.following { background: rgba(255, 255, 255, 0.1); border: 1px solid rgba(255, 255, 255, 0.2); }
 
