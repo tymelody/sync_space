@@ -177,8 +177,8 @@
                   <circle cx="24" cy="24" r="4" fill="url(#aboutGradient)"/>
                   <defs>
                     <linearGradient id="aboutGradient" x1="0" y1="0" x2="48" y2="48">
-                      <stop offset="0%" stop-color="#667eea"/>
-                      <stop offset="100%" stop-color="#764ba2"/>
+                      <stop offset="0%" stop-color="#ff6b6b"/>
+                      <stop offset="100%" stop-color="#ff8e53"/>
                     </linearGradient>
                   </defs>
                 </svg>
@@ -351,7 +351,7 @@ async function savePassword() {
 .settings-page { min-height: 100vh; background: linear-gradient(135deg, #0a0a0f 0%, #1a1a2e 50%, #16213e 100%); position: relative; }
 .bg-gradient-orbs { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; overflow: hidden; z-index: 0; }
 .orb { position: absolute; border-radius: 50%; filter: blur(80px); opacity: 0.3; animation: float 20s ease-in-out infinite; }
-.orb-1 { width: 600px; height: 600px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); top: -200px; right: -200px; }
+.orb-1 { width: 600px; height: 600px; background: linear-gradient(135deg, #ff6b6b 0%, #ff8e53 100%); top: -200px; right: -200px; }
 .orb-2 { width: 500px; height: 500px; background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); bottom: -150px; left: -150px; animation-delay: -5s; }
 .orb-3 { width: 400px; height: 400px; background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%); top: 50%; left: 50%; transform: translate(-50%, -50%); animation-delay: -10s; }
 @keyframes float { 0%, 100% { transform: translate(0, 0) scale(1); } 25% { transform: translate(50px, -50px) scale(1.1); } 50% { transform: translate(-30px, 30px) scale(0.95); } 75% { transform: translate(-50px, -30px) scale(1.05); } }
@@ -371,7 +371,7 @@ async function savePassword() {
 .settings-nav { padding: 16px; display: flex; flex-direction: column; gap: 8px; height: fit-content; }
 .nav-item { display: flex; align-items: center; gap: 12px; padding: 14px 16px; background: none; border: none; border-radius: 12px; color: rgba(255, 255, 255, 0.6); font-size: 14px; cursor: pointer; transition: all 0.3s ease; text-align: left; }
 .nav-item:hover { background: rgba(255, 255, 255, 0.05); color: rgba(255, 255, 255, 0.9); }
-.nav-item.active { background: rgba(102, 126, 234, 0.15); color: #667eea; }
+.nav-item.active { background: rgba(102, 126, 234, 0.15); color: #ff6b6b; }
 
 .settings-content { padding: 32px; }
 .section-title { font-size: 20px; font-weight: 700; color: white; margin-bottom: 28px; }
@@ -384,17 +384,17 @@ async function savePassword() {
 .form-group { margin-bottom: 20px; }
 .form-group label { display: block; font-size: 14px; font-weight: 500; color: rgba(255, 255, 255, 0.8); margin-bottom: 10px; }
 .form-group input, .form-group textarea { width: 100%; padding: 14px 16px; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 12px; color: white; font-size: 14px; outline: none; transition: all 0.3s ease; font-family: inherit; }
-.form-group input:focus, .form-group textarea:focus { border-color: #667eea; background: rgba(102, 126, 234, 0.1); }
+.form-group input:focus, .form-group textarea:focus { border-color: #ff6b6b; background: rgba(102, 126, 234, 0.1); }
 .form-group input::placeholder, .form-group textarea::placeholder { color: rgba(255, 255, 255, 0.4); }
 .form-group textarea { resize: none; }
 
 .tags-input { display: flex; flex-wrap: wrap; gap: 8px; padding: 12px; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 12px; }
-.tag { display: flex; align-items: center; gap: 6px; padding: 8px 12px; background: rgba(102, 126, 234, 0.2); border: 1px solid rgba(102, 126, 234, 0.4); border-radius: 20px; color: #667eea; font-size: 13px; }
+.tag { display: flex; align-items: center; gap: 6px; padding: 8px 12px; background: rgba(102, 126, 234, 0.2); border: 1px solid rgba(102, 126, 234, 0.4); border-radius: 20px; color: #ff6b6b; font-size: 13px; }
 .tag button { background: none; border: none; color: inherit; cursor: pointer; padding: 0; display: flex; }
 .tags-input input { flex: 1; min-width: 100px; background: none; border: none; padding: 0; }
 .tags-input input:focus { outline: none; }
 
-.save-btn { width: 100%; padding: 14px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border: none; border-radius: 12px; color: white; font-size: 15px; font-weight: 600; cursor: pointer; transition: all 0.3s ease; margin-top: 8px; }
+.save-btn { width: 100%; padding: 14px; background: linear-gradient(135deg, #ff6b6b 0%, #ff8e53 100%); border: none; border-radius: 12px; color: white; font-size: 15px; font-weight: 600; cursor: pointer; transition: all 0.3s ease; margin-top: 8px; }
 .save-btn:hover { transform: scale(1.02); box-shadow: 0 8px 24px rgba(102, 126, 234, 0.4); }
 
 .toggle-group { display: flex; flex-direction: column; gap: 16px; }
@@ -403,7 +403,7 @@ async function savePassword() {
 .toggle-label { font-size: 15px; font-weight: 500; color: white; }
 .toggle-desc { font-size: 13px; color: rgba(255, 255, 255, 0.5); }
 .toggle-btn { width: 52px; height: 28px; background: rgba(255, 255, 255, 0.1); border: none; border-radius: 14px; cursor: pointer; position: relative; transition: all 0.3s ease; }
-.toggle-btn.active { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); }
+.toggle-btn.active { background: linear-gradient(135deg, #ff6b6b 0%, #ff8e53 100%); }
 .toggle-ball { position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; background: white; border-radius: 50%; transition: all 0.3s ease; }
 .toggle-btn.active .toggle-ball { left: 27px; }
 
@@ -412,10 +412,10 @@ async function savePassword() {
 .app-logo p { font-size: 14px; color: rgba(255, 255, 255, 0.5); }
 .version-info { display: flex; justify-content: center; gap: 12px; margin-top: 24px; padding: 16px; background: rgba(255, 255, 255, 0.03); border-radius: 12px; }
 .version-label { color: rgba(255, 255, 255, 0.5); }
-.version-value { color: #667eea; font-weight: 600; }
+.version-value { color: #ff6b6b; font-weight: 600; }
 .about-links { display: flex; justify-content: center; gap: 24px; margin-top: 32px; }
 .about-link { color: rgba(255, 255, 255, 0.5); font-size: 14px; text-decoration: none; transition: color 0.3s ease; }
-.about-link:hover { color: #667eea; }
+.about-link:hover { color: #ff6b6b; }
 
 @media (max-width: 768px) {
   .settings-container { grid-template-columns: 1fr; }
