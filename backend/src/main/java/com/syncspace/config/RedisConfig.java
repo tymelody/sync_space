@@ -10,14 +10,20 @@ import org.springframework.data.redis.serializer.StringRedisSerializer;
 @Configuration
 public class RedisConfig {
 
+    /**
+     * JSON values for generic object caching. Prefer {@link org.springframework.data.redis.core.StringRedisTemplate}
+     * (auto-configured) for room state / members to avoid serializer overhead on plain strings.
+     */
     @Bean
     public RedisTemplate<String, Object> redisTemplate(RedisConnectionFactory factory) {
         RedisTemplate<String, Object> template = new RedisTemplate<>();
         template.setConnectionFactory(factory);
         template.setKeySerializer(new StringRedisSerializer());
-        template.setValueSerializer(new GenericJackson2JsonRedisSerializer());
         template.setHashKeySerializer(new StringRedisSerializer());
-        template.setHashValueSerializer(new GenericJackson2JsonRedisSerializer());
+        GenericJackson2JsonRedisSerializer json = new GenericJackson2JsonRedisSerializer();
+        template.setValueSerializer(json);
+        template.setHashValueSerializer(json);
+        template.setEnableTransactionSupport(false);
         template.afterPropertiesSet();
         return template;
     }

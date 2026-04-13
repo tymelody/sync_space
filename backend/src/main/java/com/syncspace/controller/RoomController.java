@@ -1,17 +1,14 @@
 package com.syncspace.controller;
 
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import com.syncspace.dto.ApiResponse;
-import com.syncspace.dto.CreateRoomRequest;
-import com.syncspace.entity.Room;
+import com.syncspace.dto.Result;
+import com.syncspace.dto.RoomRequest;
+import com.syncspace.dto.RoomVO;
 import com.syncspace.security.UserPrincipal;
 import com.syncspace.service.RoomService;
 import jakarta.validation.Valid;
-import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
-
-import java.util.Map;
 
 @RestController
 @RequestMapping("/api/rooms")
@@ -24,95 +21,47 @@ public class RoomController {
     }
 
     @PostMapping
-    public ResponseEntity<ApiResponse<Room>> createRoom(
-            @AuthenticationPrincipal UserPrincipal user,
-            @Valid @RequestBody CreateRoomRequest request) {
-        try {
-            Room room = roomService.createRoom(user.getUserId(), request);
-            return ResponseEntity.ok(ApiResponse.success(room));
-        } catch (Exception e) {
-            return ResponseEntity.badRequest().body(ApiResponse.error(e.getMessage()));
-        }
+    public Result<RoomVO> create(@AuthenticationPrincipal UserPrincipal user,
+                                 @Valid @RequestBody RoomRequest req) {
+        return Result.ok(roomService.createRoom(user.getId(), req));
     }
 
     @GetMapping
-    public ResponseEntity<ApiResponse<Page<Room>>> getRoomList(
-            @RequestParam(defaultValue = "1") Integer page,
-            @RequestParam(defaultValue = "10") Integer size,
+    public Result<Page<RoomVO>> list(
+            @RequestParam(defaultValue = "1") int page,
+            @RequestParam(defaultValue = "10") int size,
             @RequestParam(required = false) Integer status) {
-        Page<Room> rooms = roomService.getRoomList(page, size, status);
-        return ResponseEntity.ok(ApiResponse.success(rooms));
+        return Result.ok(roomService.listRooms(page, size, status));
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<ApiResponse<Room>> getRoom(@PathVariable Long id) {
-        try {
-            Room room = roomService.getRoomById(id);
-            return ResponseEntity.ok(ApiResponse.success(room));
-        } catch (Exception e) {
-            return ResponseEntity.badRequest().body(ApiResponse.error(e.getMessage()));
-        }
+    public Result<RoomVO> detail(@PathVariable Long id) {
+        return Result.ok(roomService.getRoom(id));
     }
 
-    @GetMapping("/code/{roomCode}")
-    public ResponseEntity<ApiResponse<Room>> getRoomByCode(@PathVariable String roomCode) {
-        Room room = roomService.getRoomByCode(roomCode);
-        if (room != null) {
-            return ResponseEntity.ok(ApiResponse.success(room));
-        }
-        return ResponseEntity.badRequest().body(ApiResponse.error("房间不存在"));
+    @GetMapping("/code/{code}")
+    public Result<RoomVO> findByCode(@PathVariable String code) {
+        return Result.ok(roomService.getRoomByCode(code));
     }
 
     @PostMapping("/{id}/join")
-    public ResponseEntity<ApiResponse<Void>> joinRoom(
-            @AuthenticationPrincipal UserPrincipal user,
-            @PathVariable Long id,
-            @RequestBody(required = false) Map<String, String> request) {
-        try {
-            String password = request != null ? request.get("password") : null;
-            roomService.joinRoom(id, user.getUserId(), password);
-            return ResponseEntity.ok(ApiResponse.success());
-        } catch (Exception e) {
-            return ResponseEntity.badRequest().body(ApiResponse.error(e.getMessage()));
-        }
+    public Result<RoomVO> join(@PathVariable Long id,
+                               @AuthenticationPrincipal UserPrincipal user,
+                               @RequestParam(required = false) String password) {
+        return Result.ok(roomService.joinRoom(id, user.getId(), password));
     }
 
     @PostMapping("/{id}/leave")
-    public ResponseEntity<ApiResponse<Void>> leaveRoom(
-            @AuthenticationPrincipal UserPrincipal user,
-            @PathVariable Long id) {
-        try {
-            roomService.leaveRoom(id, user.getUserId());
-            return ResponseEntity.ok(ApiResponse.success());
-        } catch (Exception e) {
-            return ResponseEntity.badRequest().body(ApiResponse.error(e.getMessage()));
-        }
-    }
-
-    @GetMapping("/{id}/state")
-    public ResponseEntity<ApiResponse<Map<String, Object>>> getRoomState(@PathVariable Long id) {
-        Map<String, Object> state = roomService.getRoomState(id);
-        return ResponseEntity.ok(ApiResponse.success(state));
+    public Result<Void> leave(@PathVariable Long id,
+                              @AuthenticationPrincipal UserPrincipal user) {
+        roomService.leaveRoom(id, user.getId());
+        return Result.ok();
     }
 
     @PostMapping("/{id}/close")
-    public ResponseEntity<ApiResponse<Void>> closeRoom(
-            @AuthenticationPrincipal UserPrincipal user,
-            @PathVariable Long id) {
-        try {
-            roomService.closeRoom(id);
-            return ResponseEntity.ok(ApiResponse.success());
-        } catch (Exception e) {
-            return ResponseEntity.badRequest().body(ApiResponse.error(e.getMessage()));
-        }
-    }
-
-    @GetMapping("/user/{userId}")
-    public ResponseEntity<ApiResponse<Page<Room>>> getUserRooms(
-            @PathVariable Long userId,
-            @RequestParam(defaultValue = "1") Integer page,
-            @RequestParam(defaultValue = "10") Integer size) {
-        Page<Room> rooms = roomService.getUserRooms(userId, page, size);
-        return ResponseEntity.ok(ApiResponse.success(rooms));
+    public Result<Void> close(@PathVariable Long id,
+                              @AuthenticationPrincipal UserPrincipal user) {
+        roomService.closeRoom(id, user.getId());
+        return Result.ok();
     }
 }

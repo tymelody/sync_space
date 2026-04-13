@@ -1,52 +1,85 @@
 server:
-  port: 8081
+  port: 8080
+  tomcat:
+    threads:
+      max: 200
+      min-spare: 20
+    max-connections: 10000
+    accept-count: 100
+    connection-timeout: 20s
+    keep-alive-timeout: 60s
+    # Default is 2MB; larger multipart uploads are cut off and the client sees ERR_CONNECTION_RESET.
+    max-http-form-post-size: 100MB
+    max-swallow-size: 100MB
 
 spring:
-  application:
-    name: syncspace-backend
-
   datasource:
-    url: jdbc:mysql://localhost:3306/syncspace?useUnicode=true&characterEncoding=utf-8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true
+    url: jdbc:mysql://localhost:3306/sync_space?createDatabaseIfNotExist=true&useUnicode=true&characterEncoding=utf-8&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true&useSSL=false&cachePrepStmts=true&prepStmtCacheSize=250&prepStmtCacheSqlLimit=2048&useServerPrepStmts=true&rewriteBatchedStatements=true
     username: root
     password: 323109520lh
     driver-class-name: com.mysql.cj.jdbc.Driver
+    hikari:
+      pool-name: SyncSpace-Hikari
+      maximum-pool-size: 20
+      minimum-idle: 5
+      connection-timeout: 20000
+      idle-timeout: 600000
+      max-lifetime: 1800000
+      validation-timeout: 5000
+      auto-commit: true
 
   data:
     redis:
-      host: localhost
+      host: 192.168.100.129
       port: 6379
-      password: 1234
+      # If your Redis has no password, keep this empty string.
+      password: "1234"
       database: 0
+      timeout: 3000ms
+      connect-timeout: 2000ms
       lettuce:
         pool:
-          max-active: 8
-          max-idle: 8
-          min-idle: 0
+          enabled: true
+          max-active: 32
+          max-idle: 16
+          min-idle: 4
+          max-wait: 2000ms
+        shutdown-timeout: 100ms
 
   servlet:
     multipart:
-      max-file-size: 100MB
+      max-file-size: 50MB
       max-request-size: 100MB
+
+  sql:
+    init:
+      mode: always
+      schema-locations: classpath:db/schema.sql
+      continue-on-error: true
 
 mybatis-plus:
   configuration:
     map-underscore-to-camel-case: true
-    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+    default-executor-type: reuse
+    log-impl: org.apache.ibatis.logging.slf4j.Slf4jImpl
   global-config:
     db-config:
-      id-type: auto
+      id-type: assign_id
       logic-delete-field: deleted
       logic-delete-value: 1
       logic-not-delete-value: 0
-  mapper-locations: classpath*:/mapper/**/*.xml
 
-jwt:
-  secret: SyncSpace2024SecretKeyForJWTTokenGenerationMustBeAtLeast256BitsLong
-  expiration: 86400000
+logging:
+  level:
+    org.apache.ibatis: WARN
+    com.zaxxer.hikari: INFO
 
-upload:
-  path: ./uploads
-  base-url: http://localhost:8081/uploads
-
-websocket:
-  path: /ws
+app:
+  room:
+    idle-cleanup-ms: 300000
+  jwt:
+    secret: SyncSpaceSecretKeyForJWTTokenGeneration2026VeryLongAndSecure
+    expiration: 7200000
+  upload:
+    path: ./uploads/
+    url-prefix: /files/

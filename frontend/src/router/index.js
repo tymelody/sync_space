@@ -1,59 +1,53 @@
 import { createRouter, createWebHistory } from 'vue-router'
-import { useAuthStore } from '@/stores/auth'
+import { useUserStore } from '../stores/user'
 
 const routes = [
   {
     path: '/',
     name: 'Home',
-    component: () => import('@/views/Home.vue')
+    component: () => import('../views/Home.vue')
   },
   {
     path: '/login',
     name: 'Login',
-    component: () => import('@/views/Login.vue')
+    component: () => import('../views/Login.vue')
   },
   {
     path: '/register',
     name: 'Register',
-    component: () => import('@/views/Register.vue')
+    component: () => import('../views/Register.vue')
   },
   {
     path: '/note/:id',
     name: 'NoteDetail',
-    component: () => import('@/views/NoteDetail.vue')
+    component: () => import('../views/NoteDetail.vue')
   },
   {
     path: '/publish',
     name: 'Publish',
-    component: () => import('@/views/Publish.vue'),
+    component: () => import('../views/Publish.vue'),
     meta: { requiresAuth: true }
   },
   {
-    path: '/rooms',
-    name: 'Rooms',
-    component: () => import('@/views/Rooms.vue')
+    path: '/cinema',
+    name: 'SyncCinema',
+    component: () => import('../views/SyncCinema.vue')
   },
   {
     path: '/room/:id',
     name: 'Room',
-    component: () => import('@/views/Room.vue'),
+    component: () => import('../views/RoomView.vue'),
     meta: { requiresAuth: true }
   },
   {
-    path: '/profile/:userId?',
+    path: '/profile/:id?',
     name: 'Profile',
-    component: () => import('@/views/Profile.vue')
+    component: () => import('../views/Profile.vue')
   },
   {
-    path: '/topic/:name',
-    name: 'Topic',
-    component: () => import('@/views/Topic.vue')
-  },
-  {
-    path: '/settings',
-    name: 'Settings',
-    component: () => import('@/views/Settings.vue'),
-    meta: { requiresAuth: true }
+    path: '/search',
+    name: 'Search',
+    component: () => import('../views/Search.vue')
   }
 ]
 
@@ -63,10 +57,9 @@ const router = createRouter({
 })
 
 router.beforeEach((to, from, next) => {
-  const authStore = useAuthStore()
-
-  if (to.meta.requiresAuth && !authStore.isLoggedIn) {
-    next('/login')
+  const userStore = useUserStore()
+  if (to.meta.requiresAuth && !userStore.isLoggedIn) {
+    next({ name: 'Login', query: { redirect: to.fullPath } })
   } else {
     next()
   }

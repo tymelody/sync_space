@@ -2,12 +2,14 @@ package com.syncspace.entity;
 
 import com.baomidou.mybatisplus.annotation.*;
 import lombok.Data;
+
 import java.time.LocalDateTime;
 
 @Data
 @TableName("note")
 public class Note {
-    @TableId(type = IdType.AUTO)
+
+    @TableId(type = IdType.ASSIGN_ID)
     private Long id;
 
     private Long userId;
@@ -18,7 +20,11 @@ public class Note {
 
     private String mediaUrls;
 
+    private String coverUrl;
+
     private Integer type;
+
+    private String tags;
 
     private Integer likeCount;
 
@@ -26,20 +32,14 @@ public class Note {
 
     private Integer commentCount;
 
-    private String tags;
+    private Integer viewCount;
 
     @TableField(fill = FieldFill.INSERT)
     private LocalDateTime createTime;
 
+    @TableField(fill = FieldFill.INSERT_UPDATE)
+    private LocalDateTime updateTime;
+
     @TableLogic
     private Integer deleted;
-
-    @TableField(exist = false)
-    private User author;
-
-    @TableField(exist = false)
-    private Boolean isLiked;
-
-    @TableField(exist = false)
-    private Boolean isCollected;
 }

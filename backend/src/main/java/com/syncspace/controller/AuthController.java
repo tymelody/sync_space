@@ -1,49 +1,31 @@
 package com.syncspace.controller;
 
-import com.syncspace.dto.*;
-import com.syncspace.entity.User;
-import com.syncspace.service.AuthService;
+import com.syncspace.dto.LoginRequest;
+import com.syncspace.dto.RegisterRequest;
+import com.syncspace.dto.Result;
+import com.syncspace.service.UserService;
 import jakarta.validation.Valid;
-import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.Map;
 
 @RestController
 @RequestMapping("/api/auth")
 public class AuthController {
 
-    private final AuthService authService;
+    private final UserService userService;
 
-    public AuthController(AuthService authService) {
-        this.authService = authService;
+    public AuthController(UserService userService) {
+        this.userService = userService;
     }
 
     @PostMapping("/register")
-    public ResponseEntity<ApiResponse<AuthResponse>> register(@Valid @RequestBody RegisterRequest request) {
-        try {
-            AuthResponse response = authService.register(request);
-            return ResponseEntity.ok(ApiResponse.success(response));
-        } catch (Exception e) {
-            return ResponseEntity.badRequest().body(ApiResponse.error(e.getMessage()));
-        }
+    public Result<Map<String, Object>> register(@Valid @RequestBody RegisterRequest req) {
+        return Result.ok(userService.register(req));
     }
 
     @PostMapping("/login")
-    public ResponseEntity<ApiResponse<AuthResponse>> login(@Valid @RequestBody LoginRequest request) {
-        try {
-            AuthResponse response = authService.login(request);
-            return ResponseEntity.ok(ApiResponse.success(response));
-        } catch (Exception e) {
-            return ResponseEntity.badRequest().body(ApiResponse.error(e.getMessage()));
-        }
-    }
-
-    @GetMapping("/user/{userId}")
-    public ResponseEntity<ApiResponse<User>> getUser(@PathVariable Long userId) {
-        User user = authService.getUserById(userId);
-        if (user != null) {
-            user.setPassword(null);
-            return ResponseEntity.ok(ApiResponse.success(user));
-        }
-        return ResponseEntity.badRequest().body(ApiResponse.error("用户不存在"));
+    public Result<Map<String, Object>> login(@Valid @RequestBody LoginRequest req) {
+        return Result.ok(userService.login(req));
     }
 }

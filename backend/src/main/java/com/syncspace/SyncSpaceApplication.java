@@ -9,7 +9,6 @@ import org.springframework.scheduling.annotation.EnableScheduling;
 @MapperScan("com.syncspace.mapper")
 @EnableScheduling
 public class SyncSpaceApplication {
-
     public static void main(String[] args) {
         SpringApplication.run(SyncSpaceApplication.class, args);
     }

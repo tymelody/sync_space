@@ -2,229 +2,327 @@ package com.syncspace.service;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import com.syncspace.entity.Note;
-import com.syncspace.entity.NoteLike;
-import com.syncspace.entity.NoteCollect;
-import com.syncspace.entity.User;
-import com.syncspace.mapper.NoteMapper;
-import com.syncspace.mapper.NoteLikeMapper;
-import com.syncspace.mapper.NoteCollectMapper;
-import com.syncspace.mapper.UserMapper;
-import com.syncspace.dto.CreateNoteRequest;
-import org.springframework.data.redis.core.RedisTemplate;
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.syncspace.dto.*;
+import com.syncspace.entity.*;
+import com.syncspace.mapper.*;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
-import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.List;
+import java.util.*;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 
 @Service
 public class NoteService {
 
     private final NoteMapper noteMapper;
+    private final UserMapper userMapper;
     private final NoteLikeMapper noteLikeMapper;
     private final NoteCollectMapper noteCollectMapper;
-    private final UserMapper userMapper;
-    private final RedisTemplate<String, Object> redisTemplate;
-    private final NotificationService notificationService;
+    private final NoteCommentMapper noteCommentMapper;
+    private final ObjectMapper objectMapper;
 
-    public NoteService(NoteMapper noteMapper, NoteLikeMapper noteLikeMapper,
-                       NoteCollectMapper noteCollectMapper, UserMapper userMapper,
-                       RedisTemplate<String, Object> redisTemplate,
-                       NotificationService notificationService) {
+    public NoteService(NoteMapper noteMapper, UserMapper userMapper,
+                       NoteLikeMapper noteLikeMapper, NoteCollectMapper noteCollectMapper,
+                       NoteCommentMapper noteCommentMapper,
+                       ObjectMapper objectMapper) {
         this.noteMapper = noteMapper;
+        this.userMapper = userMapper;
         this.noteLikeMapper = noteLikeMapper;
         this.noteCollectMapper = noteCollectMapper;
-        this.userMapper = userMapper;
-        this.redisTemplate = redisTemplate;
-        this.notificationService = notificationService;
+        this.noteCommentMapper = noteCommentMapper;
+        this.objectMapper = objectMapper;
     }
 
-    @Transactional
-    public Note createNote(Long userId, CreateNoteRequest request) {
+    public NoteVO createNote(Long userId, NoteRequest req) {
         Note note = new Note();
         note.setUserId(userId);
-        note.setTitle(request.getTitle());
-        note.setContent(request.getContent());
-        note.setMediaUrls(request.getMediaUrls());
-        note.setType(request.getType() != null ? request.getType() : 1);
-        note.setTags(request.getTags());
+        note.setTitle(req.getTitle());
+        note.setContent(req.getContent());
+        note.setType(req.getType());
+        note.setCoverUrl(req.getCoverUrl());
         note.setLikeCount(0);
         note.setCollectCount(0);
         note.setCommentCount(0);
-        note.setCreateTime(LocalDateTime.now());
-        noteMapper.insert(note);
+        note.setViewCount(0);
 
-        redisTemplate.opsForZSet().add("hot_notes", note.getId().toString(), 0);
-
-        return note;
-    }
-
-    public Page<Note> getFeed(Long userId, Integer page, Integer size, String tag) {
-        Page<Note> pageParam = new Page<>(page, size);
-        LambdaQueryWrapper<Note> wrapper = new LambdaQueryWrapper<>();
-        wrapper.eq(tag != null && !tag.isEmpty(), Note::getTags, tag)
-               .orderByDesc(Note::getCreateTime);
-        Page<Note> notePage = noteMapper.selectPage(pageParam, wrapper);
-
-        for (Note note : notePage.getRecords()) {
-            User author = userMapper.selectById(note.getUserId());
-            note.setAuthor(author);
-
-            if (userId != null) {
-                note.setIsLiked(isLiked(userId, note.getId()));
-                note.setIsCollected(isCollected(userId, note.getId()));
+        try {
+            if (req.getMediaUrls() != null) {
+                note.setMediaUrls(objectMapper.writeValueAsString(req.getMediaUrls()));
             }
-
-            Double score = redisTemplate.opsForZSet().score("hot_notes", note.getId().toString());
-            if (score != null) {
-                note.setLikeCount(score.intValue());
+            if (req.getTags() != null) {
+                note.setTags(objectMapper.writeValueAsString(req.getTags()));
             }
+        } catch (JsonProcessingException e) {
+            throw new RuntimeException("数据序列化失败");
         }
 
-        return notePage;
+        noteMapper.insert(note);
+        User author = userMapper.selectById(userId);
+        return toVO(note, author, false, false);
     }
 
-    public Note getNoteById(Long noteId, Long userId) {
+    public Page<NoteVO> getFeed(int page, int size, String tag, Long currentUserId) {
+        Page<Note> notePage = new Page<>(page, size);
+        LambdaQueryWrapper<Note> wrapper = new LambdaQueryWrapper<>();
+
+        if (tag != null && !tag.isEmpty()) {
+            wrapper.like(Note::getTags, tag);
+        }
+        wrapper.orderByDesc(Note::getCreateTime);
+
+        noteMapper.selectPage(notePage, wrapper);
+
+        Page<NoteVO> voPage = new Page<>(notePage.getCurrent(), notePage.getSize(), notePage.getTotal());
+        voPage.setRecords(buildNoteVOs(notePage.getRecords(), currentUserId));
+        return voPage;
+    }
+
+    public NoteVO getDetail(Long noteId, Long currentUserId) {
+        noteMapper.incrementViewCount(noteId);
         Note note = noteMapper.selectById(noteId);
         if (note == null) {
             throw new RuntimeException("笔记不存在");
         }
 
-        User author = userMapper.selectById(note.getUserId());
-        note.setAuthor(author);
-
-        if (userId != null) {
-            note.setIsLiked(isLiked(userId, note.getId()));
-            note.setIsCollected(isCollected(userId, note.getId()));
-        }
-
-        return note;
+        return buildSingleNoteVO(note, currentUserId);
     }
 
-    public Page<Note> getUserNotes(Long userId, Long targetUserId, Integer page, Integer size) {
-        Page<Note> pageParam = new Page<>(page, size);
-        LambdaQueryWrapper<Note> wrapper = new LambdaQueryWrapper<>();
-        wrapper.eq(Note::getUserId, targetUserId)
-               .orderByDesc(Note::getCreateTime);
-        Page<Note> notePage = noteMapper.selectPage(pageParam, wrapper);
+    public boolean toggleLike(Long noteId, Long userId) {
+        NoteLike existing = noteLikeMapper.selectOne(
+                new LambdaQueryWrapper<NoteLike>()
+                        .eq(NoteLike::getNoteId, noteId)
+                        .eq(NoteLike::getUserId, userId));
 
-        for (Note note : notePage.getRecords()) {
-            User author = userMapper.selectById(note.getUserId());
-            note.setAuthor(author);
-            if (userId != null) {
-                note.setIsLiked(isLiked(userId, note.getId()));
-                note.setIsCollected(isCollected(userId, note.getId()));
-            }
-        }
-
-        return notePage;
-    }
-
-    public Page<Note> getUserCollections(Long userId, Long targetUserId, Integer page, Integer size) {
-        Page<NoteCollect> collectPage = new Page<>(page, size);
-        LambdaQueryWrapper<NoteCollect> collectWrapper = new LambdaQueryWrapper<>();
-        collectWrapper.eq(NoteCollect::getUserId, targetUserId)
-                      .orderByDesc(NoteCollect::getCreateTime);
-        List<NoteCollect> collects = noteCollectMapper.selectPage(collectPage, collectWrapper).getRecords();
-
-        Page<Note> notePage = new Page<>(page, size);
-        List<Note> notes = new ArrayList<>();
-        for (NoteCollect collect : collects) {
-            Note note = noteMapper.selectById(collect.getNoteId());
-            if (note != null) {
-                User author = userMapper.selectById(note.getUserId());
-                note.setAuthor(author);
-                note.setIsCollected(true);
-                notes.add(note);
-            }
-        }
-        notePage.setRecords(notes);
-        notePage.setTotal(collects.size());
-
-        return notePage;
-    }
-
-    @Transactional
-    public void likeNote(Long userId, Long noteId) {
         Note note = noteMapper.selectById(noteId);
-        if (note == null) return;
+        if (note == null) throw new RuntimeException("笔记不存在");
 
-        LambdaQueryWrapper<NoteLike> wrapper = new LambdaQueryWrapper<>();
-        wrapper.eq(NoteLike::getUserId, userId).eq(NoteLike::getNoteId, noteId);
-
-        if (noteLikeMapper.selectCount(wrapper).intValue() > 0) {
-            noteLikeMapper.delete(wrapper);
-            noteMapper.update(null,
-                new com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper<Note>()
-                    .eq(Note::getId, noteId)
-                    .setSql("like_count = like_count - 1"));
-            redisTemplate.opsForZSet().incrementScore("hot_notes", noteId.toString(), -1);
+        if (existing != null) {
+            noteLikeMapper.deleteById(existing.getId());
+            note.setLikeCount(Math.max(0, note.getLikeCount() - 1));
+            noteMapper.updateById(note);
+            return false;
         } else {
             NoteLike like = new NoteLike();
-            like.setUserId(userId);
             like.setNoteId(noteId);
-            like.setCreateTime(LocalDateTime.now());
+            like.setUserId(userId);
             noteLikeMapper.insert(like);
-            noteMapper.update(null,
-                new com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper<Note>()
-                    .eq(Note::getId, noteId)
-                    .setSql("like_count = like_count + 1"));
-            redisTemplate.opsForZSet().incrementScore("hot_notes", noteId.toString(), 1);
-
-            if (!note.getUserId().equals(userId)) {
-                notificationService.createNotification(
-                    note.getUserId(), userId, "LIKE",
-                    noteId, "note", "赞了你的笔记"
-                );
-            }
+            note.setLikeCount(note.getLikeCount() + 1);
+            noteMapper.updateById(note);
+            return true;
         }
     }
 
-    @Transactional
-    public void collectNote(Long userId, Long noteId) {
+    public boolean toggleCollect(Long noteId, Long userId) {
+        NoteCollect existing = noteCollectMapper.selectOne(
+                new LambdaQueryWrapper<NoteCollect>()
+                        .eq(NoteCollect::getNoteId, noteId)
+                        .eq(NoteCollect::getUserId, userId));
+
         Note note = noteMapper.selectById(noteId);
-        if (note == null) return;
+        if (note == null) throw new RuntimeException("笔记不存在");
 
-        LambdaQueryWrapper<NoteCollect> wrapper = new LambdaQueryWrapper<>();
-        wrapper.eq(NoteCollect::getUserId, userId).eq(NoteCollect::getNoteId, noteId);
-
-        if (noteCollectMapper.selectCount(wrapper).intValue() > 0) {
-            noteCollectMapper.delete(wrapper);
-            noteMapper.update(null,
-                new com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper<Note>()
-                    .eq(Note::getId, noteId)
-                    .setSql("collect_count = collect_count - 1"));
+        if (existing != null) {
+            noteCollectMapper.deleteById(existing.getId());
+            note.setCollectCount(Math.max(0, note.getCollectCount() - 1));
+            noteMapper.updateById(note);
+            return false;
         } else {
             NoteCollect collect = new NoteCollect();
-            collect.setUserId(userId);
             collect.setNoteId(noteId);
-            collect.setCreateTime(LocalDateTime.now());
+            collect.setUserId(userId);
             noteCollectMapper.insert(collect);
-            noteMapper.update(null,
-                new com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper<Note>()
-                    .eq(Note::getId, noteId)
-                    .setSql("collect_count = collect_count + 1"));
-
-            if (!note.getUserId().equals(userId)) {
-                notificationService.createNotification(
-                    note.getUserId(), userId, "COLLECT",
-                    noteId, "note", "收藏了你的笔记"
-                );
-            }
+            note.setCollectCount(note.getCollectCount() + 1);
+            noteMapper.updateById(note);
+            return true;
         }
     }
 
-    public boolean isLiked(Long userId, Long noteId) {
-        LambdaQueryWrapper<NoteLike> wrapper = new LambdaQueryWrapper<>();
-        wrapper.eq(NoteLike::getUserId, userId).eq(NoteLike::getNoteId, noteId);
-        return noteLikeMapper.selectCount(wrapper).intValue() > 0;
+    public CommentVO addComment(Long noteId, Long userId, CommentRequest req) {
+        Note note = noteMapper.selectById(noteId);
+        if (note == null) throw new RuntimeException("笔记不存在");
+
+        NoteComment comment = new NoteComment();
+        comment.setNoteId(noteId);
+        comment.setUserId(userId);
+        comment.setContent(req.getContent());
+        comment.setParentId(req.getParentId());
+        noteCommentMapper.insert(comment);
+
+        note.setCommentCount(note.getCommentCount() + 1);
+        noteMapper.updateById(note);
+
+        User user = userMapper.selectById(userId);
+        return toCommentVO(comment, user);
     }
 
-    public boolean isCollected(Long userId, Long noteId) {
-        LambdaQueryWrapper<NoteCollect> wrapper = new LambdaQueryWrapper<>();
-        wrapper.eq(NoteCollect::getUserId, userId).eq(NoteCollect::getNoteId, noteId);
-        return noteCollectMapper.selectCount(wrapper).intValue() > 0;
+    public List<CommentVO> getComments(Long noteId) {
+        List<NoteComment> comments = noteCommentMapper.selectList(
+                new LambdaQueryWrapper<NoteComment>()
+                        .eq(NoteComment::getNoteId, noteId)
+                        .orderByAsc(NoteComment::getCreateTime));
+
+        if (comments.isEmpty()) {
+            return List.of();
+        }
+        Set<Long> userIds = comments.stream().map(NoteComment::getUserId).collect(Collectors.toSet());
+        Map<Long, User> users = loadUsersByIds(userIds);
+        return comments.stream()
+                .map(c -> toCommentVO(c, users.get(c.getUserId())))
+                .collect(Collectors.toList());
+    }
+
+    public Page<NoteVO> getUserNotes(Long userId, int page, int size, Long currentUserId) {
+        Page<Note> notePage = new Page<>(page, size);
+        noteMapper.selectPage(notePage,
+                new LambdaQueryWrapper<Note>()
+                        .eq(Note::getUserId, userId)
+                        .orderByDesc(Note::getCreateTime));
+
+        Page<NoteVO> voPage = new Page<>(notePage.getCurrent(), notePage.getSize(), notePage.getTotal());
+        voPage.setRecords(buildNoteVOs(notePage.getRecords(), currentUserId));
+        return voPage;
+    }
+
+    public Page<NoteVO> getUserCollections(Long userId, int page, int size) {
+        Page<NoteCollect> collectPage = new Page<>(page, size);
+        noteCollectMapper.selectPage(collectPage,
+                new LambdaQueryWrapper<NoteCollect>()
+                        .eq(NoteCollect::getUserId, userId)
+                        .orderByDesc(NoteCollect::getCreateTime));
+
+        if (collectPage.getRecords().isEmpty()) {
+            return new Page<>(page, size, collectPage.getTotal());
+        }
+
+        List<Long> noteIdsInOrder = collectPage.getRecords().stream()
+                .map(NoteCollect::getNoteId)
+                .collect(Collectors.toList());
+        List<Note> notesRaw = noteMapper.selectBatchIds(noteIdsInOrder);
+        Map<Long, Note> byId = notesRaw.stream()
+                .filter(Objects::nonNull)
+                .collect(Collectors.toMap(Note::getId, Function.identity(), (a, b) -> a));
+
+        List<Note> ordered = noteIdsInOrder.stream()
+                .map(byId::get)
+                .filter(Objects::nonNull)
+                .collect(Collectors.toList());
+
+        Page<NoteVO> voPage = new Page<>(collectPage.getCurrent(), collectPage.getSize(), collectPage.getTotal());
+        voPage.setRecords(buildNoteVOs(ordered, userId));
+        return voPage;
+    }
+
+    public void deleteNote(Long noteId, Long userId) {
+        Note note = noteMapper.selectById(noteId);
+        if (note == null) throw new RuntimeException("笔记不存在");
+        if (!note.getUserId().equals(userId)) throw new RuntimeException("无权限删除");
+        noteMapper.deleteById(noteId);
+    }
+
+    private NoteVO buildSingleNoteVO(Note note, Long currentUserId) {
+        Set<Long> liked = Collections.emptySet();
+        Set<Long> collected = Collections.emptySet();
+        if (currentUserId != null) {
+            liked = loadLikedNoteIds(List.of(note.getId()), currentUserId);
+            collected = loadCollectedNoteIds(List.of(note.getId()), currentUserId);
+        }
+        Map<Long, User> authors = loadUsersByIds(Set.of(note.getUserId()));
+        return toVO(note, authors.get(note.getUserId()),
+                liked.contains(note.getId()), collected.contains(note.getId()));
+    }
+
+    private List<NoteVO> buildNoteVOs(List<Note> notes, Long currentUserId) {
+        if (notes == null || notes.isEmpty()) {
+            return List.of();
+        }
+        Set<Long> authorIds = notes.stream().map(Note::getUserId).collect(Collectors.toSet());
+        Map<Long, User> authors = loadUsersByIds(authorIds);
+
+        Set<Long> liked = currentUserId == null ? Set.of()
+                : loadLikedNoteIds(notes.stream().map(Note::getId).collect(Collectors.toList()), currentUserId);
+        Set<Long> collected = currentUserId == null ? Set.of()
+                : loadCollectedNoteIds(notes.stream().map(Note::getId).collect(Collectors.toList()), currentUserId);
+
+        return notes.stream()
+                .map(n -> toVO(n, authors.get(n.getUserId()),
+                        liked.contains(n.getId()), collected.contains(n.getId())))
+                .collect(Collectors.toList());
+    }
+
+    private Map<Long, User> loadUsersByIds(Set<Long> ids) {
+        if (ids == null || ids.isEmpty()) {
+            return Map.of();
+        }
+        List<User> list = userMapper.selectBatchIds(ids);
+        return list.stream().collect(Collectors.toMap(User::getId, Function.identity(), (a, b) -> a));
+    }
+
+    private Set<Long> loadLikedNoteIds(List<Long> noteIds, Long userId) {
+        if (noteIds.isEmpty()) {
+            return Set.of();
+        }
+        List<NoteLike> rows = noteLikeMapper.selectList(
+                new LambdaQueryWrapper<NoteLike>()
+                        .in(NoteLike::getNoteId, noteIds)
+                        .eq(NoteLike::getUserId, userId));
+        return rows.stream().map(NoteLike::getNoteId).collect(Collectors.toSet());
+    }
+
+    private Set<Long> loadCollectedNoteIds(List<Long> noteIds, Long userId) {
+        if (noteIds.isEmpty()) {
+            return Set.of();
+        }
+        List<NoteCollect> rows = noteCollectMapper.selectList(
+                new LambdaQueryWrapper<NoteCollect>()
+                        .in(NoteCollect::getNoteId, noteIds)
+                        .eq(NoteCollect::getUserId, userId));
+        return rows.stream().map(NoteCollect::getNoteId).collect(Collectors.toSet());
+    }
+
+    private NoteVO toVO(Note note, User author, boolean liked, boolean collected) {
+        NoteVO vo = new NoteVO();
+        vo.setId(note.getId());
+        vo.setUserId(note.getUserId());
+        vo.setTitle(note.getTitle());
+        vo.setContent(note.getContent());
+        vo.setMediaUrls(note.getMediaUrls());
+        vo.setCoverUrl(note.getCoverUrl());
+        vo.setType(note.getType());
+        vo.setTags(note.getTags());
+        vo.setLikeCount(note.getLikeCount());
+        vo.setCollectCount(note.getCollectCount());
+        vo.setCommentCount(note.getCommentCount());
+        vo.setViewCount(note.getViewCount());
+        vo.setCreateTime(note.getCreateTime());
+
+        if (author != null) {
+            vo.setUsername(author.getUsername());
+            vo.setNickname(author.getNickname());
+            vo.setUserAvatar(author.getAvatar());
+        }
+
+        vo.setIsLiked(liked);
+        vo.setIsCollected(collected);
+
+        return vo;
+    }
+
+    private CommentVO toCommentVO(NoteComment comment, User user) {
+        CommentVO vo = new CommentVO();
+        vo.setId(comment.getId());
+        vo.setNoteId(comment.getNoteId());
+        vo.setUserId(comment.getUserId());
+        vo.setParentId(comment.getParentId());
+        vo.setContent(comment.getContent());
+        vo.setCreateTime(comment.getCreateTime());
+
+        if (user != null) {
+            vo.setNickname(user.getNickname());
+            vo.setAvatar(user.getAvatar());
+        }
+
+        return vo;
     }
 }
